@@ -6,10 +6,10 @@ description: >-
 lang: en-GB
 timezone: Europe/London
 
-# Preview address: university-of-salford.github.io/salforduni-engage
-# When scicomm.space points here, change baseurl to "" and url to "https://scicomm.space".
-url: "https://university-of-salford.github.io"
-baseurl: "/salforduni-engage"
+# Live at scicomm.space (custom domain set by the CNAME file).
+# To preview without the domain, use url "https://university-of-salford.github.io" and baseurl "/salforduni-engage".
+url: "https://scicomm.space"
+baseurl: ""
 
 author: ENGAGE @SalfordUni
 email: a.miah@salford.ac.uk
