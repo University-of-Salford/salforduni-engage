@@ -6,10 +6,10 @@ description: >-
 lang: en-GB
 timezone: Europe/London
 
-# While the site is previewed at profandymiah.github.io/scicomm, baseurl is "/scicomm".
+# Preview address: university-of-salford.github.io/salforduni-engage
 # When scicomm.space points here, change baseurl to "" and url to "https://scicomm.space".
-url: "https://profandymiah.github.io"
-baseurl: "/scicomm"
+url: "https://university-of-salford.github.io"
+baseurl: "/salforduni-engage"
 
 author: ENGAGE @SalfordUni
 email: a.miah@salford.ac.uk
