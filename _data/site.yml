@@ -1,5 +1,5 @@
 nav:
-  - { title: Diary, url: /diary }
+  - { title: Diary, url: /diary/ }
   - { title: Visions, url: /visions }
   - { title: Installations, url: /installations }
   - { title: USx, url: /usx }
@@ -44,5 +44,5 @@ more:
   - { title: The Bioscientist Magazine, url: /the-bioscientist-magazine }
   - { title: Women in Science Communication, url: /women-in-science-communication }
   - { title: The Josh Award, url: /the-josh-award }
-  - { title: Our Archive, url: /our-archive }
+  - { title: Our Archive, url: /our-archive/ }
   - { title: "Everything, by year", url: /archive }

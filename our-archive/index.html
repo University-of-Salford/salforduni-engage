@@ -14,7 +14,7 @@ description: Science communication we found and shared from elsewhere, 2017 to 2
   {% for y in by_year %}
     <section class="year" id="y{{ y.name }}">
       <h2 class="year-label">{{ y.name }}</h2>
-      <ul class="rows">{% for post in y.items %}{% include post-row.html post=post %}{% endfor %}</ul>
+      <ul class="cards">{% for post in y.items %}{% include post-card.html post=post %}{% endfor %}</ul>
     </section>
   {% endfor %}
 </section>
