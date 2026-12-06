@@ -1,0 +1,25 @@
+---
+layout: null
+permalink: /llms.txt
+sitemap: false
+---
+# The SPACE — ENGAGE @SalfordUni
+
+> {{ site.description | strip }}
+
+THE SPACE is the science communication and public engagement community at the University of Salford, Manchester, UK. It creates festivals, immersive installations, talks and training, and has published a diary of events, projects and people since 2015. Contact: {{ site.email }}.
+
+## Key pages
+{% for p in site.data.site.programmes %}- [{{ p.title }}]({% if p.external %}{{ p.url }}{% else %}{{ site.url }}{{ site.baseurl }}{{ p.url }}{% endif %}): {{ p.blurb }}
+{% endfor %}- [Connect]({{ site.url }}{{ site.baseurl }}/connect-here): Services, collaboration and contact details.
+- [Diary]({{ site.url }}{{ site.baseurl }}/diary/): All {{ site.posts.size }} diary posts, newest first.
+
+## Projects and events
+{% assign proj = site.pages | where: "layout", "page" | sort: "title" %}{% for p in proj %}- [{{ p.title }}]({{ site.url }}{{ site.baseurl }}{{ p.url }}){% if p.description %}: {{ p.description | strip_newlines | truncate: 140 }}{% endif %}
+{% endfor %}
+## Diary
+{% for post in site.posts %}- [{{ post.title }}]({{ site.url }}{{ site.baseurl }}{{ post.url }}) ({{ post.date | date: "%-d %B %Y" }}): {{ post.excerpt | strip_html | strip_newlines | truncate: 160 }}
+{% endfor %}
+## Optional
+{% assign arch = site.archive | sort: "date" | reverse %}{% for post in arch %}- [{{ post.title }}]({{ site.url }}{{ site.baseurl }}{{ post.url }}) ({{ post.date | date: "%Y" }}, from Our Archive)
+{% endfor %}
