@@ -1,0 +1,17 @@
+<header class="masthead">
+  <div class="masthead-inner">
+    <a class="brand" href="{{ '/' | relative_url }}" aria-label="The SPACE, home">
+      <span class="brand-mark">The SPACE</span>
+      <span class="brand-sub">ENGAGE @SalfordUni</span>
+    </a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav id="site-nav" class="site-nav" aria-label="Main">
+      <ul>
+        {% for item in site.data.site.nav %}
+          {% if item.external %}{% assign href = item.url %}{% else %}{% assign href = item.url | relative_url %}{% endif %}
+          <li><a href="{{ href }}"{% if page.url == item.url or page.permalink == item.url %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
+        {% endfor %}
+      </ul>
+    </nav>
+  </div>
+</header>

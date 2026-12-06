@@ -1,0 +1,71 @@
+---
+layout: default
+title: The SPACE
+body_class: home
+permalink: /
+image: /assets/img/image-asset-52c50762.jpeg
+---
+<section class="hero">
+  <h1 class="wordmark" aria-label="The SPACE"><span>The</span> <span>SPACE</span></h1>
+  <div class="hero-grid">
+    <div class="hero-copy">
+      <p class="hero-line">We create remarkable experiences.</p>
+      <p class="hero-intro">THE SPACE is a creative community from the University of Salford, Manchester, dedicated to sharing knowledge, involving the public and co-creating research.</p>
+      <p class="hero-actions">
+        <a class="btn" href="{{ '/connect-here' | relative_url }}">Work with us</a>
+        <a class="btn btn-quiet" href="{{ '/diary' | relative_url }}">Read the diary</a>
+      </p>
+    </div>
+    <figure class="hero-image">
+      <img src="{{ page.image | relative_url }}" alt="Visitors at a SPACE event" fetchpriority="high">
+    </figure>
+  </div>
+</section>
+
+<section class="home-section latest">
+  <div class="section-head">
+    <h2>Latest from the diary</h2>
+    <a href="{{ '/diary' | relative_url }}">All {{ site.posts.size }} posts</a>
+  </div>
+  <div class="latest-grid">
+    {% assign lead = site.posts.first %}
+    <a class="lead" href="{{ lead.url | relative_url }}">
+      {% if lead.image %}<img src="{{ lead.image | relative_url }}" alt="" loading="lazy">{% endif %}
+      <time datetime="{{ lead.date | date_to_xmlschema }}">{{ lead.date | date: "%-d %B %Y" }}</time>
+      <h3>{{ lead.title }}</h3>
+      <p>{{ lead.excerpt | strip_html | truncate: 200 }}</p>
+    </a>
+    <ul class="rows compact">
+      {% for post in site.posts offset:1 limit:5 %}{% include post-row.html post=post %}{% endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="home-section what">
+  <div class="section-head"><h2>What we do</h2></div>
+  <ul class="programmes">
+    {% for p in site.data.site.programmes %}
+      {% if p.external %}{% assign href = p.url %}{% else %}{% assign href = p.url | relative_url %}{% endif %}
+      <li>
+        <a href="{{ href }}">
+          <span class="prog-title">{{ p.title }}</span>
+          <span class="prog-blurb">{{ p.blurb }}</span>
+          <img src="{{ p.image | relative_url }}" alt="" loading="lazy">
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="home-section years">
+  <div class="section-head">
+    <h2>Twelve years of public engagement</h2>
+    <a href="{{ '/archive' | relative_url }}">Everything, by year</a>
+  </div>
+  {% assign by_year = site.posts | group_by_exp: "p", "p.date | date: '%Y'" %}
+  <ol class="year-strip">
+    {% for y in by_year %}
+      <li><a href="{{ '/diary' | relative_url }}#y{{ y.name }}"><span class="yr">{{ y.name }}</span><span class="ct">{{ y.items.size }} {% if y.items.size == 1 %}post{% else %}posts{% endif %}</span></a></li>
+    {% endfor %}
+  </ol>
+</section>

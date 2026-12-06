@@ -1,0 +1,21 @@
+---
+layout: default
+---
+<article class="post">
+  <header class="post-head">
+    <p class="post-meta">
+      <a href="{% if page.from_archive %}{{ '/our-archive' | relative_url }}{% else %}{{ '/diary' | relative_url }}{% endif %}">{% if page.from_archive %}Our Archive{% else %}Diary{% endif %}</a>
+      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%-d %B %Y" }}</time>
+    </p>
+    <h1>{{ page.title }}</h1>
+    {% if page.categories.size > 0 %}<p class="post-cats">{{ page.categories | join: ", " }}</p>{% endif %}
+  </header>
+  <div class="post-body prose">
+    {{ content }}
+  </div>
+  {% if page.tags.size > 0 %}<p class="post-tags">Tagged {{ page.tags | join: ", " }}</p>{% endif %}
+  <nav class="post-pager" aria-label="More posts">
+    {% if page.previous %}<a class="pager-prev" href="{{ page.previous.url | relative_url }}"><span>Earlier</span>{{ page.previous.title }}</a>{% endif %}
+    {% if page.next %}<a class="pager-next" href="{{ page.next.url | relative_url }}"><span>Later</span>{{ page.next.title }}</a>{% endif %}
+  </nav>
+</article>

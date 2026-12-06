@@ -1,0 +1,20 @@
+---
+layout: default
+title: Our Archive
+permalink: /our-archive/
+description: Science communication we found and shared from elsewhere, 2017 to 2019.
+---
+<section class="listing">
+  <header class="listing-head">
+    <h1>Our Archive</h1>
+    <p>There's so much good science communication happening in the world. Between 2017 and 2019 we shared what we found and experienced elsewhere.</p>
+  </header>
+  {% assign items = site.archive | sort: "date" | reverse %}
+  {% assign by_year = items | group_by_exp: "p", "p.date | date: '%Y'" %}
+  {% for y in by_year %}
+    <section class="year" id="y{{ y.name }}">
+      <h2 class="year-label">{{ y.name }}</h2>
+      <ul class="rows">{% for post in y.items %}{% include post-row.html post=post %}{% endfor %}</ul>
+    </section>
+  {% endfor %}
+</section>

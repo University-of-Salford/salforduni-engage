@@ -1,0 +1,25 @@
+---
+layout: default
+title: Everything, by year
+permalink: /archive
+description: Every page, diary post and archive post on THE SPACE.
+---
+<section class="listing">
+  <header class="listing-head">
+    <h1>Everything, by year</h1>
+    <p>Every diary and archive post, newest first, followed by our project and event pages.</p>
+  </header>
+  {% assign everything = site.posts | concat: site.archive | sort: "date" | reverse %}
+  {% assign by_year = everything | group_by_exp: "p", "p.date | date: '%Y'" %}
+  {% for y in by_year %}
+    <section class="year" id="y{{ y.name }}">
+      <h2 class="year-label">{{ y.name }}</h2>
+      <ul class="rows">{% for post in y.items %}{% include post-row.html post=post %}{% endfor %}</ul>
+    </section>
+  {% endfor %}
+  <section class="year" id="pages">
+    <h2 class="year-label">Pages</h2>
+    {% assign proj = site.pages | where: "layout", "page" | sort: "title" %}
+    <ul class="page-index">{% for p in proj %}<li><a href="{{ p.url | relative_url }}">{{ p.title }}</a></li>{% endfor %}</ul>
+  </section>
+</section>

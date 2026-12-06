@@ -1,0 +1,44 @@
+title: The SPACE
+tagline: We create remarkable experiences
+description: >-
+  THE SPACE is ENGAGE at the University of Salford, Manchester: a creative community
+  for sharing knowledge, involving the public, and co-creating research.
+lang: en-GB
+timezone: Europe/London
+
+# While the site is previewed at profandymiah.github.io/scicomm, baseurl is "/scicomm".
+# When scicomm.space points here, change baseurl to "" and url to "https://scicomm.space".
+url: "https://profandymiah.github.io"
+baseurl: "/scicomm"
+
+author: ENGAGE @SalfordUni
+email: a.miah@salford.ac.uk
+instagram: engagesalford
+address:
+  - University of Salford
+  - G50 Peel Building, The Crescent
+  - Salford, Greater Manchester
+  - M5 4WT, UK
+
+include: [_pages]
+exclude: [README.md, Gemfile, Gemfile.lock, vendor, tools]
+
+collections:
+  archive:
+    output: true
+
+defaults:
+  - scope: { path: "", type: posts }
+    values: { layout: post }
+  - scope: { path: "", type: archive }
+    values: { layout: post, from_archive: true }
+  - scope: { path: "_pages" }
+    values: { layout: page }
+
+plugins:
+  - jekyll-seo-tag
+  - jekyll-sitemap
+  - jekyll-feed
+
+feed:
+  path: diary/feed.xml

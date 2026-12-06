@@ -1,0 +1,48 @@
+nav:
+  - { title: Diary, url: /diary }
+  - { title: Visions, url: /visions }
+  - { title: Installations, url: /installations }
+  - { title: USx, url: /usx }
+  - { title: Salford AI Club, url: /salford-ai-club }
+  - { title: FameLab 2027, url: "https://famelab.scicomm.space/", external: true }
+  - { title: Connect, url: /connect-here }
+
+# The rows in "What we do" on the homepage
+programmes:
+  - title: Visions
+    url: /visions
+    blurb: Why we do science communication, and the three ideas that shape our work.
+    image: /assets/img/20151021_193905-cb0391fe.jpg
+  - title: Installations
+    url: /installations
+    blurb: Immersive research showcases at festivals from Bluedot and Latitude to the Royal Society Summer of Science.
+    image: /assets/img/aquairium-017-n542_preview-c3c605d9.jpeg
+  - title: USx
+    url: /usx
+    blurb: Opportunities to advance your professional development beyond the classroom.
+    image: /assets/img/1778781717311-2-copy-b6126fc2.jpeg
+  - title: Salford AI Club
+    url: /salford-ai-club
+    blurb: Sharing insights about artificial intelligence with our community through talks and workshops.
+    image: /assets/img/salford-ai-club-6c17c081.jpg
+  - title: FameLab 2027
+    url: "https://famelab.scicomm.space/"
+    external: true
+    blurb: The North West heats of the international science communication competition.
+    image: /assets/img/screenshot-2026-04-02-at-09-42-21-b1d97840.jpg
+
+recent_events:
+  - { title: Catalysing Change, url: /catalysing-change }
+  - { title: IPBES-12, url: /ipbes12 }
+  - { title: TEDx University of Salford, url: /tedx-university-of-salford }
+  - { title: Manchester Science Festival, url: /manchester-science-festival }
+  - { title: Lightwaves, url: /lightwaves-student-animations }
+  - { title: The BRILLIANT Festival, url: /the-brilliant-festival }
+
+more:
+  - { title: MA Wildlife Documentary Production, url: /wildlife }
+  - { title: The Bioscientist Magazine, url: /the-bioscientist-magazine }
+  - { title: Women in Science Communication, url: /women-in-science-communication }
+  - { title: The Josh Award, url: /the-josh-award }
+  - { title: Our Archive, url: /our-archive }
+  - { title: "Everything, by year", url: /archive }

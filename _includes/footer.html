@@ -1,0 +1,22 @@
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-cols">
+      <div>
+        <h2>Recent events</h2>
+        <ul>{% for e in site.data.site.recent_events %}<li><a href="{{ e.url | relative_url }}">{{ e.title }}</a></li>{% endfor %}</ul>
+      </div>
+      <div>
+        <h2>More from us</h2>
+        <ul>{% for e in site.data.site.more %}<li><a href="{{ e.url | relative_url }}">{{ e.title }}</a></li>{% endfor %}</ul>
+      </div>
+      <div>
+        <h2>Find us</h2>
+        <address>{% for line in site.address %}{{ line }}<br>{% endfor %}</address>
+        <p><a href="mailto:{{ site.email }}">{{ site.email }}</a><br>
+        <a href="https://instagram.com/{{ site.instagram }}/">Instagram</a><br>
+        <a href="{{ '/diary/feed.xml' | relative_url }}">Diary RSS feed</a></p>
+      </div>
+    </div>
+    <p class="footer-small">ENGAGE at the University of Salford, Manchester, UK.</p>
+  </div>
+</footer>
