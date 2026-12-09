@@ -58,7 +58,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   <div class="mark"><b>British Science Festival 2027</b><span>Greater Manchester</span></div>
   <h1>Find your people: the festival matchmaking game</h1>
   <p>Planning an event for the festival? Play a quick round to match with researchers, centres and labs across Greater Manchester's three partner universities, then take your crew straight into your application.</p>
-  <div class="steps"><div>Pick your themes on the map</div><div>Match or pass on expert cards</div><div>Build a tri-city crew and score</div></div>
+  <div class="steps"><div>Pick award areas and disciplines</div><div>Match or pass on expert cards</div><div>Build a tri-city crew and score</div></div>
   <div class="partners" aria-label="University lines"><span class="lab">Partner universities</span>
     <span><i style="background:#660099"></i>University of Manchester</span>
     <span><i style="background:#00857c"></i>Manchester Metropolitan</span>
@@ -74,11 +74,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 #map text{font-family:Figtree,system-ui,sans-serif}
 .st{cursor:pointer}
 .maphint{font-size:14px;color:var(--mut);margin:8px 6px 4px}
+.subs{display:flex;flex-direction:column;gap:10px;margin:8px 6px 10px}.sg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.sh{font-size:14px;font-weight:800;margin-right:4px}.chip.sm{min-height:40px;padding:6px 12px;font-size:14px}.chip.sm small{color:var(--mut);font-weight:600}.chip.sm[aria-pressed=true] small{color:inherit}.chip.sm:disabled{opacity:.4;cursor:default}
 </style>
 <section class="band mapband"><div class="wrap">
   <div class="mapcard">
     <div class="fig" id="map" role="group" aria-label="Theme network map: choose a theme"><svg id="mapsvg"></svg></div>
-    <p class="maphint">Step 1: tap up to three interchanges to choose your themes. Dot size shows how many experts each university has there.</p>
+    <p class="maphint">Step 1: the seven interchanges are the British Science Festival <a href="https://britishsciencefestival.org/award-lectures/" target="_blank" rel="noopener">award lecture areas</a>. Tap up to three, then narrow to disciplines below. Dot size shows how many experts each university has there.</p>
+    <div class="subs" id="subs" aria-label="Disciplines"></div>
   </div>
 </div></section>
 
@@ -125,10 +127,10 @@ button,input,select,textarea{font:inherit;color:inherit}
   <div class="how">
     <h2>How to play</h2>
     <ol>
-      <li><b>Pick your themes</b>Tap up to three interchanges on the map. They are your interests, and they shape who gets dealt to you.</li>
+      <li><b>Pick your award areas</b>Tap up to three of the festival's award lecture areas on the map, then pick the disciplines inside them. Matching disciplines earn +10 each.</li>
       <li><b>Pitch your event</b>Describe your idea in a few words. Any word that matches an expert's work boosts their match score.</li>
       <li><b>Match or pass</b>Deal a deck of 12 cards from all three universities. Match the people and places you'd team up with (right arrow), pass on the rest (left arrow).</li>
-      <li><b>Score your crew</b>Each match earns its match score. Cover all three universities for the +100 Bridge Builder bonus, and earn +20 for every theme your crew spans. Collect badges, then copy your crew into your application.</li>
+      <li><b>Score your crew</b>Each match earns its match score. Cover all three universities for the +100 Bridge Builder bonus, and earn +20 for every award area your crew spans. Collect badges, then copy your crew into your application.</li>
     </ol>
     <div class="setup">
       <label for="idea">Your event in a few words</label>
@@ -265,8 +267,30 @@ button,input,select,textarea{font:inherit;color:inherit}
 <script>
 {
 const U={uom:{n:'University of Manchester',s:'Manchester',c:'var(--uom)'},mmu:{n:'Manchester Metropolitan University',s:'Manchester Met',c:'var(--mmu)'},sal:{n:'University of Salford',s:'Salford',c:'var(--sal)'}};
-const T=[['ai','AI & digital'],['space','Space & physics'],['climate','Climate & energy'],['nature','Urban nature'],['health','Health'],['food','Food'],['place','Place & heritage'],['creative','Creative & sound'],['society','Society & policy'],['materials','Materials & making'],['sport','Sport & movement'],['engage','Engagement']];
+const T=[['abm','Agri, bio & medical'],['dig','Digital innovation'],['eng','Engineering & industry'],['env','Environmental sciences'],['phys','Physical sciences & maths'],['arts','Science & the arts'],['soc','Social sciences']];
+const TF={abm:'Agricultural, biological and medical sciences',dig:'Digital innovation',eng:'Engineering, technology and industry',env:'Environmental sciences',phys:'Physical sciences and mathematics',arts:'Science and the arts',soc:'Social sciences'};
+const SUB={abm:[['med','Medicine & health'],['bio','Biology & biotech'],['food','Food & agriculture'],['sport','Sport & exercise science']],dig:[['ai','AI & data'],['robot','Robotics & autonomy'],['society','Digital society & media'],['xr','Games, XR & immersive']],eng:[['mat','Materials & manufacturing'],['energy','Energy & buildings'],['acou','Acoustics & audio'],['built','Construction & built environment']],env:[['climate','Climate & net zero'],['eco','Ecology & biodiversity'],['urban','Urban nature & green space']],phys:[['astro','Astronomy & space'],['physics','Physics & photonics'],['chem','Chemistry']],arts:[['sound','Sound & music'],['ctech','Creative technology'],['lit','Literature & writing'],['heritage','Heritage & history'],['design','Art & design']],soc:[['policy','Policy & economics'],['work','Work & inequality'],['crime','Crime & justice'],['psych','Psychology & wellbeing'],['cities','Cities & place'],['engage','Public engagement']]};
+const SUBN={};Object.entries(SUB).forEach(([a,l])=>l.forEach(([k,n])=>SUBN[a+'.'+k]=n));
 const TN=Object.fromEntries(T);
+const OV={'Photon Science Institute':['phys.physics','eng.mat'],'Prof Ben Light':['dig.society'],'Prof Toby Heys':['arts.ctech','arts.sound','dig.xr'],'Prof Andrew Melchior':['dig.ai','arts.ctech'],'Sustainable Consumption Institute':['env.climate','abm.food','eng.energy','soc.policy'],'Prof Philip Shapira':['dig.ai','soc.policy'],'Prof Jamie Burton':['dig.ai','soc.policy'],'Prof Garry Crawford':['dig.xr','arts.ctech'],'Research Centre for Applied Social Sciences':['soc.crime','soc.work','arts.sound']};
+function derive(old,txt){const s=new Set(),has=re=>re.test(txt),A=x=>s.add(x);
+ old.forEach(t=>{({ai:()=>A('dig.ai'),space:()=>A('phys.astro'),climate:()=>A('env.climate'),nature:()=>A(has(/urban|city|green space|green infra/)?'env.urban':'env.eco'),health:()=>A('abm.med'),food:()=>A('abm.food'),sport:()=>A('abm.sport'),engage:()=>A('soc.engage'),
+  place:()=>A(has(/heritage|history|archive|archaeo|manuscript/)?'arts.heritage':has(/construction|architecture|built/)?'eng.built':'soc.cities'),
+  creative:()=>A(has(/sound|music|audio|acoustic|noise/)?'arts.sound':has(/writing|literature|poetry|language|gothic/)?'arts.lit':has(/heritage|archive/)?'arts.heritage':has(/\bart\b|design|craft|performance/)?'arts.design':'arts.ctech'),
+  society:()=>A(has(/crime|justice|policing/)?'soc.crime':has(/\bwork\b|employment|equalit|inequal|poverty/)?'soc.work':has(/psycholog|wellbeing/)?'soc.psych':has(/digital|social media|apps|AI/i)?'dig.society':'soc.policy'),
+  materials:()=>A(has(/robot/)?'dig.robot':'eng.mat')}[t]||(()=>{}))()});
+ if(has(/acoustic|noise|sound|audio/))A('eng.acou');
+ if(has(/biotech|enzyme|immunolog|biolog|zoolog|fossil|evolution|biomedical|parasit|cryopres/))A('abm.bio');
+ if(has(/chemi|electrochem/))A('phys.chem');
+ if(has(/graphene|photon|laser|light|quantum|particle|nuclear|physics/))A('phys.physics');
+ if(has(/robot|autonom/))A('dig.robot');
+ if(has(/\bxr\b|\bvr\b|game|immersive/i))A('dig.xr');
+ if(has(/social media|digital society|digital media|apps|influencer/))A('dig.society');
+ if(has(/retrofit|homes|net zero|hydrogen|fuel cell|energy|nuclear|batter/))A('eng.energy');
+ if(has(/construction|built environment|architecture|bim/i))A('eng.built');
+ if(has(/peat|biodiversity|conservation|ecolog/))A('env.eco');
+ if(has(/oral history|citizen science|broadcast|public engagement|science communication/))A('soc.engage');
+ return [...s]}
 const TY={centre:'Centre / institute',person:'Person',facility:'Facility / lab'};
 const RE='https://research.manchester.ac.uk/en/persons/?search=';
 const SAL='https://www.salford.ac.uk/research/our-expertise/research-and-knowledge-exchange-centres/';
@@ -387,12 +411,12 @@ const D=[
 ['sal','person','Dr Guowu Wei','Reader in Robotics','Robotics.',['ai','materials'],'robots mechanisms',SAL+'northern-engineering-and-robotics-innovation-centre'],
 ['sal','person','Prof Zeeshan Aziz','Professor, Built Environment','Digital construction.',['place','ai'],'construction BIM digital',SAL+'built-and-human-environments-research-centre'],
 ['sal','person','Dr Martin Debattista','Digital humanities','Digital humanities in education, media and cultural heritage.',['place','creative'],'heritage digital humanities','https://www.salford.ac.uk/our-staff/martin-debattista']
-].map((r,i)=>({id:r[0]+'-'+r[2].toLowerCase().replace(/[^a-z0-9]+/g,'-'),u:r[0],t:r[1],n:r[2],r:r[3],d:r[4],th:r[5],k:r[6],url:r[7]}));
+].map((r,i)=>({id:r[0]+'-'+r[2].toLowerCase().replace(/[^a-z0-9]+/g,'-'),u:r[0],t:r[1],n:r[2],r:r[3],d:r[4],k:r[6],url:r[7],old:r[5]})).map(e=>{e.sub=OV[e.n]||derive(e.old,(e.n+' '+e.r+' '+e.d+' '+e.k).toLowerCase());e.th=[...new Set(e.sub.map(s=>s.split('.')[0]))];return e});
 const byId=Object.fromEntries(D.map(e=>[e.id,e]));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let S={q:'',th:new Set(),unis:new Set(),type:null,limit:24};
+let S={q:'',th:new Set(),subs:new Set(),unis:new Set(),type:null,limit:24};
 let SL=store.get('gmx-shortlist',[]).filter(x=>byId[x.id]);
 $('pitch').value=store.get('gmx-pitch','');
 
@@ -400,10 +424,10 @@ $('unis').innerHTML=Object.entries(U).map(([k,v])=>`<button class="chip" type="b
 $('types').innerHTML=[['person','People'],['centre','Centres'],['facility','Facilities']].map(([k,v])=>`<button class="chip" type="button" data-t="${k}" aria-pressed="false">${v}</button>`).join('');
 
 function match(e){
-  if(S.th.size&&!e.th.some(t=>S.th.has(t)))return false;
+  if(S.subs.size){if(!e.sub.some(t=>S.subs.has(t)))return false}else if(S.th.size&&!e.th.some(t=>S.th.has(t)))return false;
   if(S.unis.size&&!S.unis.has(e.u))return false;
   if(S.type&&e.t!==S.type)return false;
-  if(S.q){const hay=(e.n+' '+e.r+' '+e.d+' '+e.k+' '+e.th.map(t=>TN[t]).join(' ')+' '+U[e.u].n).toLowerCase();return S.q.toLowerCase().split(/\s+/).filter(Boolean).every(w=>hay.includes(w))}
+  if(S.q){const hay=(e.n+' '+e.r+' '+e.d+' '+e.k+' '+e.th.map(t=>TF[t]).join(' ')+' '+e.sub.map(s=>SUBN[s]).join(' ')+' '+U[e.u].n).toLowerCase();return S.q.toLowerCase().split(/\s+/).filter(Boolean).every(w=>hay.includes(w))}
   return true}
 
 function render(){
@@ -413,16 +437,16 @@ function render(){
     <div class="meta"><span class="u">${esc(U[e.u].s)}</span><span>${TY[e.t]}</span></div>
     <h3>${esc(e.n)}</h3>${e.r?`<p class="role">${esc(e.r)}</p>`:''}
     <p class="desc">${esc(e.d)}</p>
-    <div class="tags">${e.th.map(t=>`<button class="tag" type="button" data-theme="${t}">${TN[t]}</button>`).join('')}</div>
+    <div class="tags">${e.sub.map(s=>`<button class="tag" type="button" data-sub="${s}" title="${TF[s.split('.')[0]]}">${SUBN[s]}</button>`).join('')}</div>
     <div class="acts"><button class="btn ${inSL.has(e.id)?'on':''}" type="button" data-add="${e.id}" aria-pressed="${inSL.has(e.id)}">${inSL.has(e.id)?'Shortlisted':'Add to application'}</button><a class="lnk" href="${esc(e.url)}" target="_blank" rel="noopener">${e.t==='person'?'Profile':'Website'} ↗</a></div>
   </article>`).join(''):`<div class="empty">Nothing in the curated set matches that yet. Try a broader word, clear a filter, or search each university's own directory below.</div>`;
   $('more').innerHTML=res.length>S.limit?`<button class="btn ghost" type="button" id="moreBtn">Show ${Math.min(24,res.length-S.limit)} more of ${res.length-S.limit}</button>`:'';
-  const f=[];S.th.forEach(t=>f.push(TN[t]));S.unis.forEach(u=>f.push(U[u].s));if(S.type)f.push(TY[S.type]);if(S.q)f.push('“'+S.q+'”');
+  const f=[];S.th.forEach(t=>f.push(TN[t]));S.subs.forEach(s=>f.push(SUBN[s]));S.unis.forEach(u=>f.push(U[u].s));if(S.type)f.push(TY[S.type]);if(S.q)f.push('“'+S.q+'”');
   const cnt={uom:0,mmu:0,sal:0};res.forEach(e=>cnt[e.u]++);
   $('status').innerHTML=`<span><strong>${res.length}</strong> of ${D.length} entries${f.length?' · '+esc(f.join(' · ')):''}</span><span>Manchester ${cnt.uom} · Manchester Met ${cnt.mmu} · Salford ${cnt.sal}</span>${f.length?'<button type="button" id="reset">Clear all filters</button>':''}`;
   document.querySelectorAll('[data-u]').forEach(b=>b.setAttribute('aria-pressed',S.unis.has(b.dataset.u)));
   document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',S.type===b.dataset.t));
-  renderSL();drawMap();if(typeof gameHud==="function")gameHud()}
+  renderSL();drawMap();renderSubs();if(typeof gameHud==="function")gameHud()}
 
 function renderSL(){
   const c={uom:0,mmu:0,sal:0};SL.forEach(x=>c[byId[x.id].u]++);
@@ -457,7 +481,7 @@ document.addEventListener('click',ev=>{
   else if(b.dataset.u){S.unis.has(b.dataset.u)?S.unis.delete(b.dataset.u):S.unis.add(b.dataset.u);S.limit=24;render()}
   else if(b.dataset.t){S.type=S.type===b.dataset.t?null:b.dataset.t;S.limit=24;render()}
   else if(b.id==='moreBtn'){S.limit+=24;render()}
-  else if(b.id==='reset'){S={q:'',th:new Set(),unis:new Set(),type:null,limit:24};$('q').value='';render()}
+  else if(b.id==='reset'){S={q:'',th:new Set(),subs:new Set(),unis:new Set(),type:null,limit:24};$('q').value='';render()}
   else if(b.id==='copyTxt'){SL.length?copy(statement(),'Partner statement copied — paste it into your application.'):($('toast').textContent='Add at least one entry first.')}
   else if(b.id==='copyCsv'){SL.length?copy(tsv(),'Table copied — paste into a spreadsheet.'):($('toast').textContent='Add at least one entry first.')}
   else if(b.id==='trio')trio();
@@ -511,20 +535,24 @@ svg.addEventListener('keydown',ev=>{if(ev.key!=='Enter'&&ev.key!==' ')return;con
 const mapObs=new ResizeObserver(()=>drawMap());mapObs.observe(fig);
 
 
-function toggleTheme(k){if(S.th.has(k))S.th.delete(k);else{if(S.th.size>=3)S.th.delete([...S.th][0]);S.th.add(k)}S.limit=24;render()}
+function toggleTheme(k){if(S.th.has(k)){S.th.delete(k);[...S.subs].forEach(s=>{if(s.startsWith(k+'.'))S.subs.delete(s)})}else{if(S.th.size>=3){const o=[...S.th][0];S.th.delete(o);[...S.subs].forEach(s=>{if(s.startsWith(o+'.'))S.subs.delete(s)})}S.th.add(k)}S.limit=24;render()}
+function toggleSub(s){const a=s.split('.')[0];if(S.subs.has(s))S.subs.delete(s);else{if(!S.th.has(a))toggleTheme(a);S.subs.add(s)}S.limit=24;render()}
+function renderSubs(){const el=$('subs');if(!S.th.size){el.innerHTML='<span class="sh">Pick an award area on the map to see its disciplines.</span>';return}
+ el.innerHTML=[...S.th].map(a=>`<div class="sg"><span class="sh">${esc(TF[a])}</span>${SUB[a].map(([k,n])=>{const id=a+'.'+k,c=D.filter(e=>e.sub.includes(id)).length;return `<button class="chip sm" type="button" data-sub="${id}" aria-pressed="${S.subs.has(id)}"${c?'':' disabled'}>${n} <small>${c}</small></button>`}).join('')}</div>`).join('')}
 function pct(e){
   const why=[];let p=50;
-  if(S.th.size){const sh=e.th.filter(t=>S.th.has(t));p=30+Math.round(55*sh.length/S.th.size);if(sh.length)why.push('shares '+sh.map(t=>TN[t]).join(', '))}
+  if(S.th.size){const sh=e.th.filter(t=>S.th.has(t));p=30+Math.round(50*sh.length/S.th.size);if(sh.length)why.push('shares '+sh.map(t=>TN[t]).join(', '))}
+  if(S.subs.size){const ss=e.sub.filter(t=>S.subs.has(t));p+=ss.length*10;if(ss.length)why.push('works in '+ss.map(t=>SUBN[t]).join(', '))}
   const idea=($('idea').value||'').toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>3);
   const hay=(e.n+' '+e.r+' '+e.d+' '+e.k).toLowerCase();const hit=[...new Set(idea.filter(w=>hay.includes(w)))];
   p+=Math.min(24,hit.length*8);if(hit.length)why.push('mentions “'+hit.slice(0,3).join('”, “')+'”');
   return {p:Math.min(99,p),why}}
 const G={deck:[],i:0,state:'intro',made:0};
-const BD=[['bridge','Bridge Builder','Crew spans all three universities'],['people','People Person','Three or more academics'],['place','Place Maker','A lab or facility in your crew'],['weaver','Theme Weaver','Crew covers four or more themes'],['wild','Wildcard','Matched someone under 55%'],['full','Full Crew','Five or more members']];
+const BD=[['bridge','Bridge Builder','Crew spans all three universities'],['people','People Person','Three or more academics'],['place','Place Maker','A lab or facility in your crew'],['weaver','Field Weaver','Crew spans three or more award areas'],['wild','Wildcard','Matched someone under 55%'],['full','Full Crew','Five or more members']];
 function stats(){
   const es=SL.map(x=>({x,e:byId[x.id]}));const unis=new Set(es.map(o=>o.e.u));const ths=new Set(es.flatMap(o=>o.e.th));
   let pts=es.reduce((s,o)=>s+(o.x.pct??50),0)+ths.size*20+(unis.size===3?100:0);
-  const got={bridge:unis.size===3,people:es.filter(o=>o.e.t==='person').length>=3,place:es.some(o=>o.e.t==='facility'),weaver:ths.size>=4,wild:es.some(o=>(o.x.pct??50)<55),full:es.length>=5};
+  const got={bridge:unis.size===3,people:es.filter(o=>o.e.t==='person').length>=3,place:es.some(o=>o.e.t==='facility'),weaver:ths.size>=3,wild:es.some(o=>(o.x.pct??50)<55),full:es.length>=5};
   return {pts,unis,ths,got,n:es.length}}
 function gameHud(){
   const s=stats();
@@ -532,7 +560,7 @@ function gameHud(){
   $('gunis').innerHTML=Object.entries(U).map(([k,v])=>`<i style="--c:${v.c}" class="${s.unis.has(k)?'on':''}" title="${v.s}"></i>`).join('');
   $('gbadges').innerHTML=BD.map(([k,n,d])=>`<span class="bdg ${s.got[k]?'got':''}" title="${d}">${s.got[k]?'★':'☆'} ${n}</span>`).join('');
   $('railScore').textContent=s.pts+' points';
-  $('gth').innerHTML=S.th.size?'Your themes: '+[...S.th].map(t=>`<button class="tag" type="button" data-theme="${t}">${TN[t]} ×</button>`).join(''):'No themes picked yet — tap the map above, or play with everything.'}
+  $('gth').innerHTML=S.th.size?'Your areas: '+[...S.th].map(t=>`<button class="tag" type="button" data-theme="${t}">${TN[t]} ×</button>`).join(''):'No themes picked yet — tap the map above, or play with everything.'}
 function deal(){
   const have=new Set(SL.map(x=>x.id));const cnt={uom:0,mmu:0,sal:0};SL.forEach(x=>cnt[byId[x.id].u]++);
   const b={};Object.keys(U).forEach(u=>b[u]=D.filter(e=>e.u===u&&!have.has(e.id)).map(e=>({e,s:pct(e).p+Math.random()*10})).sort((a,c)=>c.s-a.s));
@@ -553,7 +581,7 @@ function decide(yes){
   const next=()=>{G.i++;if(G.i>=G.deck.length)G.state='end';render();stage()};
   const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(card&&!rm){card.classList.add(yes?'out-r':'out-l');setTimeout(next,320)}else next()}
-document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.id==='dealBtn')deal();else if(b.dataset.g)decide(b.dataset.g==='match');else if(b.id==='copyTxt2')$('copyTxt').click()});
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.sub){toggleSub(b.dataset.sub);return}if(b.id==='dealBtn')deal();else if(b.dataset.g)decide(b.dataset.g==='match');else if(b.id==='copyTxt2')$('copyTxt').click()});
 document.addEventListener('keydown',ev=>{if(G.state!=='play'||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;if(ev.key==='ArrowRight'){ev.preventDefault();decide(true)}else if(ev.key==='ArrowLeft'){ev.preventDefault();decide(false)}});
 $('idea').value=store.get('gmx-idea','');$('idea').addEventListener('input',()=>store.set('gmx-idea',$('idea').value));
 
