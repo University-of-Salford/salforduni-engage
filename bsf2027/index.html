@@ -76,6 +76,27 @@ button,input,select,textarea{font:inherit;color:inherit}
 .maphint{font-size:14px;color:var(--mut);margin:8px 6px 4px}
 .subs{display:flex;flex-direction:column;gap:10px;margin:8px 6px 10px}.sg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.sh{font-size:14px;font-weight:800;margin-right:4px}.chip.sm{min-height:40px;padding:6px 12px;font-size:14px}.chip.sm small{color:var(--mut);font-weight:600}.chip.sm[aria-pressed=true] small{color:inherit}.chip.sm:disabled{opacity:.4;cursor:default}
 </style>
+<style>
+.ks{padding-top:clamp(20px,3vw,32px);padding-bottom:0}
+.ksbox{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ksbox .q{flex:1 1 360px;min-height:58px;border-width:3px}
+.ksbox .q input{font-size:18px}
+.ksgo{min-height:58px;padding:0 22px;font-size:16px}
+.kss{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center;font-size:14px;color:var(--mut)}
+.ksres{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.ksres a,.ksres button.hit{all:unset;cursor:pointer;display:flex;gap:10px;align-items:baseline;padding:8px 12px;border-radius:10px;background:var(--soft);border-left:5px solid var(--c)}
+.ksres .hit:hover,.ksres .hit:focus-visible{outline:3px solid var(--amb)}
+.ksres b{font-weight:700}.ksres small{color:var(--mut)}
+</style>
+<section class="band ks" aria-label="Keyword search"><div class="wrap">
+  <div class="ksbox">
+    <label class="q"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input id="kq" type="search" placeholder="Search by keyword: a topic, method, place or name" aria-label="Keyword search"></label>
+    <button class="btn ksgo" type="button" id="ksgo">See all results</button>
+  </div>
+  <div class="kss" id="kss"></div>
+  <div class="ksres" id="ksres" aria-live="polite"></div>
+</div></section>
+
 <section class="band mapband"><div class="wrap">
   <div class="mapcard">
     <div class="fig" id="map" role="group" aria-label="Theme network map: choose a theme"><svg id="mapsvg"></svg></div>
@@ -150,6 +171,25 @@ button,input,select,textarea{font:inherit;color:inherit}
 </div></section>
 
 <style>
+.com{padding-top:8px}
+.com h2{font-size:clamp(24px,2.6vw,30px);font-weight:800}
+.com .lede{color:var(--mut);max-width:70ch;margin:8px 0 14px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.cc{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 16px;position:relative}
+.cc:hover,.cc:focus-visible{border-color:#14161a;outline:none;box-shadow:0 0 0 3px #ffd400}
+.cc .w{font-size:12px;font-weight:700;color:var(--mut)}
+.cc b{font-size:17px;line-height:1.2}
+.cc span.dsc{font-size:14px}
+.cc .tags{margin-top:2px}
+.cc .tag{cursor:default;background:#fff4bf;color:#14161a}
+</style>
+<section class="band com" id="community"><div class="wrap">
+  <h2>Community connections</h2>
+  <p class="lede" id="clede">Greater Manchester community groups and networks whose work links to the festival's award areas. Strong festival events often pair university expertise with a local community partner.</p>
+  <div class="cgrid" id="cgrid"></div>
+</div></section>
+
+<style>
 .bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-top:14px;padding-bottom:14px}
 .bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .q{flex:1 1 280px;display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);min-height:48px}
@@ -188,7 +228,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 .btn.on{background:var(--amb);border-color:var(--amb);color:#14161a}
 .lnk{font-size:14px;font-weight:600;padding:10px 4px;text-underline-offset:3px}
-.empty{padding:40px 20px;text-align:center;border:2px dashed var(--line);border-radius:16px;color:var(--mut)}
+.empty{padding:28px 20px;text-align:center;border:2px dashed var(--line);border-radius:16px;color:var(--mut)}.empty p{margin:0 0 12px}.ext{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.ext a{border:2px solid var(--c);color:var(--ink);border-radius:10px;padding:10px 14px;font-weight:700;font-size:14px;text-decoration:none;min-height:44px}
 .more{margin-top:18px;display:flex;justify-content:center}
 </style>
 <main class="band"><div class="wrap main">
@@ -423,15 +463,22 @@ $('pitch').value=store.get('gmx-pitch','');
 $('unis').innerHTML=Object.entries(U).map(([k,v])=>`<button class="chip" type="button" data-u="${k}" aria-pressed="false"><span class="d" style="background:${v.c}"></span>${v.s}</button>`).join('');
 $('types').innerHTML=[['person','People'],['centre','Centres'],['facility','Facilities']].map(([k,v])=>`<button class="chip" type="button" data-t="${k}" aria-pressed="false">${v}</button>`).join('');
 
+const STOP=new Set(['the','and','for','with','into','about','from','that','this','your','my','our','of','in','on','a','an','to','at','or','by']);
+function qwords(){return S.q.toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>1&&!STOP.has(w))}
+function stem(w){return w.length>5?w.replace(/(ology|ologist|ological|ical|ing|ies|es|s|al|y)$/,'').slice(0,Math.max(4,w.length-3)):w}
+function rel(e){const ws=qwords();if(!ws.length)return 1;
+ const F=[[e.n,6],[e.k,4],[e.sub.map(s=>SUBN[s]).join(' '),3],[e.th.map(t=>TF[t]).join(' '),2],[e.d,2],[e.r,1],[U[e.u].n,1]].map(([t,w])=>[t.toLowerCase(),w]);
+ let sc=0;for(const w of ws){const st=stem(w);let best=0;for(const [t,wt] of F){if(t.includes(w))best=Math.max(best,wt*2);else if(st.length>=4&&t.includes(st))best=Math.max(best,wt)}sc+=best}
+ return sc}
 function match(e){
   if(S.subs.size){if(!e.sub.some(t=>S.subs.has(t)))return false}else if(S.th.size&&!e.th.some(t=>S.th.has(t)))return false;
   if(S.unis.size&&!S.unis.has(e.u))return false;
   if(S.type&&e.t!==S.type)return false;
-  if(S.q){const hay=(e.n+' '+e.r+' '+e.d+' '+e.k+' '+e.th.map(t=>TF[t]).join(' ')+' '+e.sub.map(s=>SUBN[s]).join(' ')+' '+U[e.u].n).toLowerCase();return S.q.toLowerCase().split(/\s+/).filter(Boolean).every(w=>hay.includes(w))}
+  if(S.q)return rel(e)>0;
   return true}
 
 function render(){
-  const res=D.filter(match);
+  const res=D.filter(match);if(S.q)res.sort((a,b)=>rel(b)-rel(a));
   const inSL=new Set(SL.map(x=>x.id));
   $('grid').innerHTML=res.length?res.slice(0,S.limit).map(e=>`<article class="card" style="--c:${U[e.u].c}">
     <div class="meta"><span class="u">${esc(U[e.u].s)}</span><span>${TY[e.t]}</span></div>
@@ -439,14 +486,14 @@ function render(){
     <p class="desc">${esc(e.d)}</p>
     <div class="tags">${e.sub.map(s=>`<button class="tag" type="button" data-sub="${s}" title="${TF[s.split('.')[0]]}">${SUBN[s]}</button>`).join('')}</div>
     <div class="acts"><button class="btn ${inSL.has(e.id)?'on':''}" type="button" data-add="${e.id}" aria-pressed="${inSL.has(e.id)}">${inSL.has(e.id)?'Shortlisted':'Add to application'}</button><a class="lnk" href="${esc(e.url)}" target="_blank" rel="noopener">${e.t==='person'?'Profile':'Website'} ↗</a></div>
-  </article>`).join(''):`<div class="empty">Nothing in the curated set matches that yet. Try a broader word, clear a filter, or search each university's own directory below.</div>`;
+  </article>`).join(''):`<div class="empty"><p><strong>Nothing in the curated set matches${S.q?' \u201c'+esc(S.q)+'\u201d':''} yet.</strong> Try a broader word or clear a filter${S.q?', or search each university directly:':'.'}</p>${S.q?`<div class="ext">${liveLinks(S.q).map(([u,t,s,h])=>`<a href="${esc(h)}" target="_blank" rel="noopener" style="--c:${U[u].c}">${esc(t)} \u2197</a>`).join('')}</div>`:''}</div>`;
   $('more').innerHTML=res.length>S.limit?`<button class="btn ghost" type="button" id="moreBtn">Show ${Math.min(24,res.length-S.limit)} more of ${res.length-S.limit}</button>`:'';
   const f=[];S.th.forEach(t=>f.push(TN[t]));S.subs.forEach(s=>f.push(SUBN[s]));S.unis.forEach(u=>f.push(U[u].s));if(S.type)f.push(TY[S.type]);if(S.q)f.push('“'+S.q+'”');
   const cnt={uom:0,mmu:0,sal:0};res.forEach(e=>cnt[e.u]++);
   $('status').innerHTML=`<span><strong>${res.length}</strong> of ${D.length} entries${f.length?' · '+esc(f.join(' · ')):''}</span><span>Manchester ${cnt.uom} · Manchester Met ${cnt.mmu} · Salford ${cnt.sal}</span>${f.length?'<button type="button" id="reset">Clear all filters</button>':''}`;
   document.querySelectorAll('[data-u]').forEach(b=>b.setAttribute('aria-pressed',S.unis.has(b.dataset.u)));
   document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',S.type===b.dataset.t));
-  renderSL();drawMap();renderSubs();if(typeof gameHud==="function")gameHud()}
+  renderSL();drawMap();renderSubs();if(typeof gameHud==="function")gameHud();if(typeof renderCom==="function")renderCom()}
 
 function renderSL(){
   const c={uom:0,mmu:0,sal:0};SL.forEach(x=>c[byId[x.id].u]++);
@@ -463,6 +510,7 @@ function statement(){
   let t='British Science Festival 2027 \u2014 proposed university partners\n\n';if(p)t+=`Event: ${p}\n\n`;
   t+=`Proposed university expertise (${groups.length} of 3 Greater Manchester universities):\n`;
   groups.forEach(([u,xs])=>{t+=`\n${U[u].n}\n`;xs.forEach(x=>{const e=byId[x.id];t+=`- ${e.n}${e.r?', '+e.r:''} — ${e.d}${x.note?' Proposed role: '+x.note+'.':''} (${e.url})\n`})});
+  const cs=comFor(new Set(SL.map(x=>byId[x.id].th).flat()),new Set(SL.flatMap(x=>byId[x.id].sub))).slice(0,3);if(cs.length){t+='\nPossible community partners:\n';cs.forEach(c=>t+=`- ${c.n} (${c.w}) \u2014 ${c.d} (${c.url})\n`)}
   return t}
 function tsv(){return ['University\tName\tType\tRole\tExpertise\tProposed role\tLink'].concat(SL.map(x=>{const e=byId[x.id];return [U[e.u].n,e.n,TY[e.t],e.r,e.d,x.note||'',e.url].map(v=>String(v).replace(/\t|\n/g,' ')).join('\t')})).join('\n')}
 async function copy(txt,msg){try{await navigator.clipboard.writeText(txt);$('toast').textContent=msg}catch(e){$('toast').textContent='Copying was blocked here — select the text in the box that appeared and copy it manually.';showFallback(txt)}}
@@ -489,17 +537,28 @@ document.addEventListener('click',ev=>{
 });
 $('sl').addEventListener('input',ev=>{const id=ev.target.dataset.note;if(!id)return;const x=SL.find(s=>s.id===id);if(x){x.note=ev.target.value;store.set('gmx-shortlist',SL)}});
 $('pitch').addEventListener('input',()=>store.set('gmx-pitch',$('pitch').value));
-let qt;$('q').addEventListener('input',ev=>{clearTimeout(qt);qt=setTimeout(()=>{S.q=ev.target.value.trim();S.limit=24;render();$('lq').value=S.q;renderLive()},160)});
+let qt;function setQ(v,src){clearTimeout(qt);qt=setTimeout(()=>{S.q=v.trim();S.limit=24;if(src!=='q')$('q').value=v;if(src!=='kq')$('kq').value=v;render();$('lq').value=S.q;renderLive();renderKS()},160)}
+$('q').addEventListener('input',ev=>setQ(ev.target.value,'q'));$('kq').addEventListener('input',ev=>setQ(ev.target.value,'kq'));
+$('kq').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();$('ksgo').click()}});
+const SUGG=['ecology','sound','climate','robots','heritage','ageing','citizen science','AI','graphene','wildlife'];
+function renderKS(){
+ $('kss').innerHTML='Try: '+SUGG.map(s=>`<button class="tag" type="button" data-kw="${s}">${s}</button>`).join('');
+ if(!S.q){$('ksres').innerHTML='';$('ksgo').textContent='See all results';return}
+ const r=D.filter(e=>rel(e)>0).sort((a,b)=>rel(b)-rel(a));
+ $('ksgo').textContent=r.length?`See ${r.length===1?"the 1 result":"all "+r.length+" results"}`:'Search the universities';
+ $('ksres').innerHTML=r.length?r.slice(0,5).map(e=>`<button class="hit" type="button" data-jump="${e.id}" style="--c:${U[e.u].c}"><b>${esc(e.n)}</b><small>${esc(U[e.u].s)} \u00b7 ${esc(e.sub.map(s=>SUBN[s]).slice(0,2).join(', '))}</small></button>`).join(''):`<p class="empty" style="margin:0">No curated match for \u201c${esc(S.q)}\u201d. <span class="ext" style="margin-top:10px">${liveLinks(S.q).map(([u,t,s,h])=>`<a href="${esc(h)}" target="_blank" rel="noopener" style="--c:${U[u].c}">${esc(t)} \u2197</a>`).join('')}</span></p>`}
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+ if(b.dataset.kw){$('kq').value=b.dataset.kw;setQ(b.dataset.kw,'kq')}
+ else if(b.id==='ksgo'){if(!S.q||!D.some(e=>rel(e)>0)){document.querySelector('.live').scrollIntoView({behavior:'smooth'});return}document.querySelector('main').scrollIntoView({behavior:'smooth'})}
+ else if(b.dataset.jump){S.th.clear();S.subs.clear();S.unis.clear();S.type=null;render();const i=D.filter(match).findIndex(e=>e.id===b.dataset.jump);if(i>=S.limit){S.limit=i+1;render()}const btn=document.querySelector(`[data-add="${b.dataset.jump}"]`);const card=btn&&btn.closest('.card');if(card){card.scrollIntoView({behavior:'smooth',block:'center'});card.style.outline='4px solid var(--amb)';setTimeout(()=>card.style.outline='',1800)}}});
 
-function renderLive(){
-  const q=$('lq').value.trim()||'public engagement';const e=encodeURIComponent(q);
-  const g='https://www.google.com/search?q=';
-  const L=[
+function liveLinks(q){const e=encodeURIComponent(q);const g='https://www.google.com/search?q=';return [
     ['uom','University of Manchester — Research Explorer','Researcher profiles matching “'+q+'”',RE+e+'&isCopyPasteSearch=false'],
     ['mmu','Manchester Met — e-space repository','Research outputs and their authors',`https://e-space.mmu.ac.uk/cgi/search/simple?q=${e}`],
     ['mmu','Manchester Met — staff profiles','Profile pages via web search',g+encodeURIComponent('site:mmu.ac.uk/staff/profile '+q)],
     ['sal','Salford — staff profiles','Profile pages via web search',g+encodeURIComponent('site:salford.ac.uk/our-staff '+q)],
-    ['sal','Salford — research repository','People and outputs via web search',g+encodeURIComponent('site:salford-repository.worktribe.com '+q)]];
+    ['sal','Salford — research repository','People and outputs via web search',g+encodeURIComponent('site:salford-repository.worktribe.com '+q)]]}
+function renderLive(){const q=$('lq').value.trim()||'public engagement';const L=liveLinks(q);
   $('livegrid').innerHTML=L.map(([u,t,s,h])=>`<a href="${esc(h)}" target="_blank" rel="noopener" style="--c:${U[u].c}">${esc(t)} ↗<small>${esc(s)}</small></a>`).join('')}
 $('lq').addEventListener('input',renderLive);
 
@@ -571,7 +630,7 @@ function stage(){
   const st=$('stage');
   if(G.state==='intro'){st.innerHTML=`<div class="endc"><div class="big">⬢</div><p><strong>Ready when you are.</strong> Pick themes on the map, add your event idea, then deal.</p><button class="btn on" type="button" id="dealBtn">Deal the deck</button></div>`;return}
   if(G.state==='empty'){st.innerHTML=`<div class="endc"><p>You've seen everyone in the deck. Clear your crew or browse the directory below.</p></div>`;return}
-  if(G.state==='end'){const s=stats();st.innerHTML=`<div class="endc"><small>Round over</small><div class="big">${s.pts}</div><p>${G.made} new match${G.made===1?'':'es'} this round. ${s.unis.size===3?'Your crew spans all three universities — Bridge Builder unlocked.':'Cover all three universities to unlock the +100 Bridge Builder bonus.'}</p><div class="ctl" style="flex-wrap:wrap"><button class="btn on" type="button" id="dealBtn">Deal another round</button><button class="btn ghost" type="button" id="copyTxt2">Copy crew statement</button></div></div>`;return}
+  if(G.state==='end'){const s=stats();st.innerHTML=`<div class="endc"><small>Round over</small><div class="big">${s.pts}</div><p>${G.made} new match${G.made===1?'':'es'} this round. ${s.unis.size===3?'Your crew spans all three universities — Bridge Builder unlocked.':'Cover all three universities to unlock the +100 Bridge Builder bonus.'}</p>${(()=>{const cs=comFor(s.ths,new Set(SL.flatMap(x=>byId[x.id].sub))).slice(0,3);return cs.length?`<p style="margin:4px 0 0"><strong>Community partners to approach:</strong> ${cs.map(c=>`<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.n)}</a>`).join(', ')}</p>`:''})()}<div class="ctl" style="flex-wrap:wrap"><button class="btn on" type="button" id="dealBtn">Deal another round</button><button class="btn ghost" type="button" id="copyTxt2">Copy crew statement</button></div></div>`;return}
   const e=G.deck[G.i];const m=pct(e);
   st.innerHTML=`<article class="pc" id="pc" style="--c:${U[e.u].c}"><div class="hd"><span>${esc(U[e.u].s)}<br><small style="font-weight:600;opacity:.9">${TY[e.t]}</small></span><span class="pct">${m.p}%<small>match</small></span></div><div class="bd"><h3>${esc(e.n)}</h3>${e.r?`<p class="role">${esc(e.r)}</p>`:''}<p class="desc" style="margin:0">${esc(e.d)}</p><div class="why">${m.why.length?'Why you match: '+esc(m.why.join('; ')):'A wildcard — outside your themes, but could bring something new.'}</div></div></article>
   <div class="ctl" style="margin-top:14px"><button class="pass" type="button" data-g="pass" aria-label="Pass">✕ Pass</button><button class="yes" type="button" data-g="match" aria-label="Match">♥ Match</button></div><p class="prog">Card ${G.i+1} of ${G.deck.length} · arrow keys work too</p>`}
@@ -585,7 +644,33 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
 document.addEventListener('keydown',ev=>{if(G.state!=='play'||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;if(ev.key==='ArrowRight'){ev.preventDefault();decide(true)}else if(ev.key==='ArrowLeft'){ev.preventDefault();decide(false)}});
 $('idea').value=store.get('gmx-idea','');$('idea').addEventListener('input',()=>store.set('gmx-idea',$('idea').value));
 
-renderLive();render();stage();
+const COM=[
+['City of Trees',['env.urban','env.climate','env.eco'],'Greater Manchester’s community forest, planting trees and restoring woodland with local people.','Greater Manchester','https://www.cityoftrees.org.uk/'],
+['Groundwork Greater Manchester',['env.urban','env.climate','soc.engage'],'Helps community groups green neighbourhoods, alleyways and canals, and builds green skills for climate action.','Greater Manchester','https://www.groundwork.org.uk/greatermanchester/'],
+['Lancashire Wildlife Trust',['env.eco','env.urban'],'Wildlife Trust for Lancashire, Manchester and North Merseyside; runs nature recovery and volunteering, including peat bog restoration.','Greater Manchester and Lancashire','https://www.lancswt.org.uk/'],
+['Sow the City',['abm.food','env.urban','env.climate'],'Community food growing and green spaces; creators of the Carbon Supermarket and the contact for Growing Manchester groups.','Manchester','https://sowthecity.org/'],
+['Growing Manchester',['abm.food','env.urban'],'City programme supporting more than 100 community food-growing projects, many looking for new members.','Manchester','https://www.manchester.gov.uk/growingmanchester'],
+['The Kindling Trust',['abm.food','env.climate'],'Grassroots sustainable food movement behind Feeding Manchester and the community-owned Kindling Farm.','Greater Manchester','https://kindling.org.uk/'],
+['Hulme Community Garden Centre',['env.urban','abm.food','soc.psych'],'Community-led garden and garden centre using gardening, creativity and environmental learning for wellbeing.','Hulme, Manchester','http://www.hulmegardencentre.org.uk'],
+['Manchester Environmental Education Network',['env.eco','soc.engage'],'Network and directory of organisations offering environmental education across Manchester.','Manchester','https://www.meen.org.uk/'],
+['Manchester Astronomical Society',['phys.astro','soc.engage'],'Founded in 1903; weekly meetings and free public lectures at the University of Manchester’s Schuster Building.','Manchester','https://manastro.org/'],
+['Hackspace Manchester',['eng.mat','dig.robot','arts.design'],'Member-run workshop for arts, science, craft and technology projects, with wood, metal and electronics areas.','Manchester city centre','https://hacman.org.uk/'],
+['MadLab',['dig.xr','arts.ctech','dig.ai'],'Community tech and digital creativity sessions for young people and adults across Greater Manchester.','Greater Manchester','https://www.meetup.com/madlabuk'],
+['Salford Digital Inclusion',['dig.society','soc.work'],'City network of community digital hubs and partners helping residents build digital skills.','Salford','https://digitalinclusion.salford.gov.uk/'],
+['Manchester Histories',['arts.heritage','soc.cities','soc.engage'],'Charity that reveals and celebrates Greater Manchester’s histories with communities; runs the Manchester Histories Festival.','Greater Manchester','https://manchesterhistories.co.uk/'],
+['Healthwatch Manchester',['abm.med','soc.engage'],'Independent champion for people’s views of health and social care in Manchester.','Manchester','https://healthwatchmanchester.co.uk/'],
+['Healthwatch Salford',['abm.med','soc.engage'],'Independent health and social care champion making sure Salford residents’ voices are heard.','Salford','https://www.healthwatchsalford.co.uk/'],
+['Macc (Manchester Community Central)',['soc.engage','soc.work','soc.policy'],'Manchester’s support organisation for voluntary and community groups; a route to find local partners.','Manchester','https://manchestercommunitycentral.org/'],
+['Salford CVS',['soc.engage','soc.work','soc.policy'],'Citywide support organisation for Salford’s voluntary, community and social enterprise sector.','Salford','https://www.salfordcvs.co.uk/'],
+['Action Together',['soc.engage','soc.work'],'Supports community and voluntary action in Oldham, Rochdale and Tameside.','Oldham, Rochdale, Tameside','https://www.actiontogether.org.uk/']
+].map(([n,sub,d,w,url])=>({n,sub,d,w,url,th:[...new Set(sub.map(s=>s.split('.')[0]))]}));
+function comFor(areas,subs){return COM.map(c=>{let s=0;c.sub.forEach(x=>{if(subs.has(x))s+=3;else if(areas.has(x.split('.')[0]))s+=1});return {c,s}}).filter(o=>!areas.size||o.s>0).sort((a,b)=>b.s-a.s).map(o=>o.c)}
+function comCard(c){return `<a class="cc" href="${esc(c.url)}" target="_blank" rel="noopener"><span class="w">${esc(c.w)}</span><b>${esc(c.n)} ↗</b><span class="dsc">${esc(c.d)}</span><span class="tags">${c.sub.slice(0,3).map(s=>`<span class="tag">${SUBN[s]}</span>`).join('')}</span></a>`}
+function renderCom(){const l=comFor(S.th,S.subs);
+ $('clede').textContent=S.th.size?`Community groups linked to ${[...S.th].map(t=>TF[t]).join(', ')}. Pairing university expertise with a local partner makes a stronger festival event.`:'Greater Manchester community groups and networks whose work links to the festival’s award areas. Pick areas on the map to narrow the list. Pairing university expertise with a local partner makes a stronger festival event.';
+ $('cgrid').innerHTML=l.length?l.map(comCard).join(''):'<p class="empty">No community groups listed for these areas yet. Macc, Salford CVS and Action Together can help you find one.</p>'}
+
+renderLive();render();stage();renderKS();
 }
 </script>
 </body>
