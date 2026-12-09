@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BSF 2027 Find Your People</title>
+<meta name="claude:search" content="A matchmaking game and expertise finder for British Science Festival 2027 applicants in Greater Manchester, with a bright yellow honeycomb festival banner. A searchable directory of research centres, facilities and named academics at the University of Manchester, Manchester Metropolitan University and the University of Salford, drawn as a metro-style map of shared themes. Applicants filter by theme or university, shortlist partners, note each one's role, and copy a ready-made expertise statement for a festival or funding application. Players pick themes on the map, deal a deck of expert cards, match or pass, and score points for building a crew that spans all three universities.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical, civic, confident — a planning tool for festival applicants.
+   IDEA: a Metrolink-style network map — three university lines running through shared theme interchanges.
+   PICTURE: the live network diagram; each interchange is a theme, click to board.
+   COLOUR and TYPE: white ground, line colours purple (UoM), teal (Manchester Met), red (Salford), amber accent; Figtree 800 + Figtree.
+   LAYOUT: title strip, full-width map, filter bar, results grid with a shortlist rail beside it; stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#14161a,#eef0f3);--mut:light-dark(#5b6270,#a3abb8);--line:light-dark(#e3e6eb,#252a33);--card:light-dark(#fff,#151a22);--soft:light-dark(#f5f6f8,#141921);--uom:light-dark(#660099,#b57ce0);--mmu:light-dark(#00857c,#3cc6b9);--sal:light-dark(#d50032,#ff5c7f);--amb:#ffb400}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.fest{background:#ffd400;color:#14161a;position:relative;overflow:hidden;padding-top:clamp(20px,3vw,36px);padding-bottom:clamp(28px,4vw,48px)}
+.fest svg.hex{position:absolute;right:-40px;top:-30px;width:min(560px,70vw);height:auto;opacity:.9;pointer-events:none}
+.fest .wrap{position:relative}
+.mark{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;font-weight:800;font-size:clamp(17px,2vw,21px);letter-spacing:-.01em}
+.mark b{background:#14161a;color:#ffd400;padding:4px 10px;border-radius:6px}
+.mark span{font-weight:600}
+.fest h1{font-weight:800;font-size:clamp(34px,5vw,54px);max-width:17ch;margin-top:clamp(18px,3vw,30px)}
+.fest p{max-width:60ch;margin:14px 0 0;font-size:17px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px;max-width:860px;counter-reset:s}
+.steps div{background:#fff;border:2px solid #14161a;border-radius:14px;padding:12px 14px;font-size:15px;font-weight:600}
+.steps div::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#14161a;color:#ffd400;font-weight:800;margin-right:8px;font-size:14px}
+@media(max-width:640px){.steps{grid-template-columns:minmax(0,1fr)}.fest svg.hex{display:none}}
+.partners{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:20px;font-weight:600;font-size:15px}
+.partners span{display:inline-flex;align-items:center;gap:8px}
+.partners i{width:26px;height:6px;border-radius:3px;display:inline-block}
+.partners .lab{font-weight:800}
+.fest .note{font-size:13px;margin-top:16px;opacity:.8}
+</style>
+<header class="band fest"><div class="wrap">
+  <svg class="hex" viewBox="0 0 400 300" aria-hidden="true"><defs><path id="hx" d="M0-30L26-15V15L0 30L-26 15V-15Z"/></defs><g fill="none" stroke="#14161a" stroke-width="3">
+  <use href="#hx" x="120" y="60"/><use href="#hx" x="172" y="60"/><use href="#hx" x="224" y="60"/><use href="#hx" x="276" y="60"/><use href="#hx" x="328" y="60"/>
+  <use href="#hx" x="146" y="105"/><use href="#hx" x="198" y="105"/><use href="#hx" x="250" y="105"/><use href="#hx" x="302" y="105"/><use href="#hx" x="354" y="105"/>
+  <use href="#hx" x="224" y="150"/><use href="#hx" x="276" y="150"/><use href="#hx" x="328" y="150"/><use href="#hx" x="250" y="195"/><use href="#hx" x="302" y="195"/><use href="#hx" x="354" y="195"/><use href="#hx" x="328" y="240"/></g>
+  <g fill="#14161a"><use href="#hx" x="198" y="105"/><use href="#hx" x="276" y="150"/></g><g fill="#fff"><use href="#hx" x="302" y="105"/><use href="#hx" x="328" y="240"/></g></svg>
+  <div class="mark"><b>British Science Festival 2027</b><span>Greater Manchester</span></div>
+  <h1>Find your people: the festival matchmaking game</h1>
+  <p>Planning an event for the festival? Play a quick round to match with researchers, centres and labs across Greater Manchester's three partner universities, then take your crew straight into your application.</p>
+  <div class="steps"><div>Pick your themes on the map</div><div>Match or pass on expert cards</div><div>Build a tri-city crew and score</div></div>
+  <div class="partners" aria-label="University lines"><span class="lab">Partner universities</span>
+    <span><i style="background:#660099"></i>University of Manchester</span>
+    <span><i style="background:#00857c"></i>Manchester Metropolitan</span>
+    <span><i style="background:#d50032"></i>University of Salford</span>
+  </div>
+  <p class="note">A prototype from the University of Salford to support festival applicants. Not an official British Science Association site.</p>
+</div></header>
+
+<style>
+.mapband{padding-top:clamp(20px,3vw,36px);padding-bottom:8px}
+.mapcard{background:var(--soft);border-radius:20px;padding:8px clamp(8px,2vw,20px)}
+#map{min-height:290px}
+#map text{font-family:Figtree,system-ui,sans-serif}
+.st{cursor:pointer}
+.maphint{font-size:14px;color:var(--mut);margin:8px 6px 4px}
+</style>
+<section class="band mapband"><div class="wrap">
+  <div class="mapcard">
+    <div class="fig" id="map" role="group" aria-label="Theme network map: choose a theme"><svg id="mapsvg"></svg></div>
+    <p class="maphint">Step 1: tap up to three interchanges to choose your themes. Dot size shows how many experts each university has there.</p>
+  </div>
+</div></section>
+
+<style>
+.game{padding-top:8px}
+.gw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:start}
+@media(max-width:900px){.gw{grid-template-columns:minmax(0,1fr)}}
+.game h2{font-size:clamp(26px,3vw,34px);font-weight:800}
+.how ol{margin:14px 0 0;padding:0;list-style:none;counter-reset:h;display:flex;flex-direction:column;gap:12px}
+.how li{position:relative;padding-left:44px;font-size:16px}
+.how li::before{counter-increment:h;content:counter(h);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;background:#ffd400;color:#14161a;font-weight:800;display:grid;place-items:center}
+.how li b{display:block}
+.setup{margin-top:18px;display:flex;flex-direction:column;gap:10px}
+.setup label{font-weight:700;font-size:15px}
+.setup input{border:2px solid var(--line);border-radius:12px;padding:10px 14px;min-height:48px;font-size:16px;background:var(--card)}
+.gth{display:flex;flex-wrap:wrap;gap:6px;font-size:14px;color:var(--mut)}
+.gth .tag{background:#ffd400;color:#14161a;font-weight:700}
+.table{background:var(--soft);border-radius:22px;padding:clamp(14px,2.5vw,24px);display:flex;flex-direction:column;gap:14px}
+.hud{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:8px 12px;align-items:start;font-weight:700}
+.hud .big{font-size:30px;font-weight:800;line-height:1}
+.hud small{display:block;font-size:13px;color:var(--mut);font-weight:600}
+.unidots{display:flex;gap:6px}.unidots i{width:18px;height:18px;border-radius:50%;border:3px solid var(--c);display:inline-block}.unidots i.on{background:var(--c)}
+.stage{min-height:360px;display:grid;place-items:center}
+.pc{width:min(100%,460px);background:var(--card);border-radius:20px;border:2px solid var(--line);box-shadow:0 18px 40px -20px rgba(0,0,0,.35);overflow:hidden;transition:transform .35s ease,opacity .35s ease}
+.pc.out-r{transform:translateX(60%) rotate(12deg);opacity:0}.pc.out-l{transform:translateX(-60%) rotate(-12deg);opacity:0}
+.pc .hd{background:var(--c);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}
+.pc .pct{font-size:32px;font-weight:800;line-height:1;text-align:right}.pc .pct small{display:block;font-size:12px;font-weight:600;opacity:.9}
+.pc .bd{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px}
+.pc h3{font-size:24px;font-weight:800}
+.why{font-size:14px;background:var(--soft);border-radius:10px;padding:8px 12px}
+.ctl{display:flex;justify-content:center;gap:16px}
+.ctl button{min-width:120px;min-height:56px;border-radius:999px;font-size:18px;font-weight:800;cursor:pointer;border:3px solid var(--ink)}
+.ctl .pass{background:var(--card);color:var(--ink)}
+.ctl .yes{background:#ffd400;color:#14161a;border-color:#14161a}
+.prog{font-size:14px;color:var(--mut);text-align:center}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.bdg{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700;background:var(--card);border:2px dashed var(--line);color:var(--mut)}
+.bdg.got{border:2px solid #14161a;background:#ffd400;color:#14161a}
+.endc{text-align:center;max-width:460px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.endc .big{font-size:56px;font-weight:800;line-height:1}
+.pts{font-size:15px;font-weight:800;background:#ffd400;color:#14161a;border-radius:999px;padding:4px 12px;align-self:flex-start}
+</style>
+<section class="band game" id="play"><div class="wrap gw">
+  <div class="how">
+    <h2>How to play</h2>
+    <ol>
+      <li><b>Pick your themes</b>Tap up to three interchanges on the map. They are your interests, and they shape who gets dealt to you.</li>
+      <li><b>Pitch your event</b>Describe your idea in a few words. Any word that matches an expert's work boosts their match score.</li>
+      <li><b>Match or pass</b>Deal a deck of 12 cards from all three universities. Match the people and places you'd team up with (right arrow), pass on the rest (left arrow).</li>
+      <li><b>Score your crew</b>Each match earns its match score. Cover all three universities for the +100 Bridge Builder bonus, and earn +20 for every theme your crew spans. Collect badges, then copy your crew into your application.</li>
+    </ol>
+    <div class="setup">
+      <label for="idea">Your event in a few words</label>
+      <input id="idea" type="text" placeholder="e.g. night-time sound walk on urban wildlife">
+      <div class="gth" id="gth"></div>
+    </div>
+  </div>
+  <div class="table" aria-label="Game table">
+    <div class="hud">
+      <div><span class="big" id="gscore">0</span><small>crew points</small></div>
+      <div><div class="unidots" id="gunis"></div><small>universities in your crew</small></div>
+      <div><span class="big" id="gcrew">0</span><small>crew members</small></div>
+    </div>
+    <div class="stage" id="stage" aria-live="polite"></div>
+    <div class="badges" id="gbadges" aria-label="Badges"></div>
+  </div>
+</div></section>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-top:14px;padding-bottom:14px}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.q{flex:1 1 280px;display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);min-height:48px}
+.q:focus-within{border-color:var(--amb)}
+.q input{border:0;outline:0;background:transparent;font-size:16px;flex:1;min-height:44px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:8px}
+.chip[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.chip .d{width:10px;height:10px;border-radius:50%}
+.status{font-size:14px;color:var(--mut);width:100%;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.status button{border:0;background:none;text-decoration:underline;cursor:pointer;color:var(--ink);font-size:14px;padding:6px 0}
+@media (max-width:900px){.bar{position:static}}
+</style>
+<nav class="band bar" aria-label="Filters"><div class="wrap">
+  <label class="q"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Search a topic or name, e.g. sound, peat, ageing" aria-label="Search expertise"></label>
+  <div class="seg" id="unis" role="group" aria-label="University"></div>
+  <div class="seg" id="types" role="group" aria-label="Type"></div>
+  <div class="status" id="status" aria-live="polite"></div>
+</div></nav>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start}
+@media (max-width:980px){.main{grid-template-columns:minmax(0,1fr)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:13px;font-weight:600;color:var(--mut)}
+.meta .u{color:var(--c)}
+.card h3{font-size:19px;font-weight:800}
+.role{font-size:14px;color:var(--mut);margin:-4px 0 0}
+.card p.desc{margin:0;font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;border-radius:999px;padding:3px 10px;background:var(--soft);border:0;cursor:pointer;min-height:28px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px;align-items:center}
+.btn{border:2px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 14px;min-height:44px;font-weight:600;cursor:pointer;font-size:15px}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.on{background:var(--amb);border-color:var(--amb);color:#14161a}
+.lnk{font-size:14px;font-weight:600;padding:10px 4px;text-underline-offset:3px}
+.empty{padding:40px 20px;text-align:center;border:2px dashed var(--line);border-radius:16px;color:var(--mut)}
+.more{margin-top:18px;display:flex;justify-content:center}
+</style>
+<main class="band"><div class="wrap main">
+  <section aria-label="Results">
+    <div class="grid" id="grid"></div>
+    <div class="more" id="more"></div>
+  </section>
+
+<style>
+.rail{position:sticky;top:96px;background:var(--soft);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 120px);overflow:auto}
+@media (max-width:980px){.rail{position:static;max-height:none}}
+.rail h2{font-size:22px;font-weight:800}
+.cov{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.cov div{border-radius:10px;padding:8px;text-align:center;font-size:13px;font-weight:600;background:var(--card);border:2px solid var(--line)}
+.cov div.hit{border-color:var(--c);color:var(--c)}
+.cov b{display:block;font-size:22px;line-height:1.1}
+.covmsg{font-size:14px;margin:0;color:var(--mut)}
+.sl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.sl li{background:var(--card);border-radius:12px;padding:10px 10px 10px 14px;border-left:5px solid var(--c)}
+.sl .h{display:flex;gap:8px;justify-content:space-between;align-items:start;font-weight:700;font-size:15px}
+.sl small{display:block;color:var(--mut);font-weight:500;font-size:13px}
+.sl input{width:100%;margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);font-size:16px}
+.x{border:0;background:none;cursor:pointer;font-size:20px;line-height:1;min-width:44px;min-height:44px;margin:-10px -6px 0 0;color:var(--mut)}
+.rail .row{display:flex;flex-wrap:wrap;gap:8px}
+.rail label.l{font-size:14px;font-weight:600}
+.rail textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);font-size:16px}
+.toast{font-size:14px;color:var(--mut);min-height:20px;margin:0}
+</style>
+  <aside class="rail" aria-label="Your application shortlist">
+    <h2>Your festival crew</h2><div class="pts" id="railScore"></div>
+    <div class="cov" id="cov"></div>
+    <p class="covmsg" id="covmsg"></p>
+    <ul class="sl" id="sl"></ul>
+    <label class="l" for="pitch">Your event in a line (optional)</label>
+    <textarea id="pitch" placeholder="e.g. A night-time sound walk through Salford's wetlands"></textarea>
+    <div class="row">
+      <button class="btn" id="copyTxt" type="button">Copy partner statement</button>
+      <button class="btn ghost" id="copyCsv" type="button">Copy as table</button>
+      <button class="btn ghost" id="trio" type="button">Suggest a trio</button>
+      <button class="btn ghost" id="clear" type="button">Clear</button>
+    </div>
+    <p class="toast" id="toast" role="status"></p>
+  </aside>
+</div></main>
+
+<style>
+.live{background:var(--ink);color:var(--bg)}
+.live h2{font-size:clamp(26px,3vw,34px);font-weight:800}
+.live p{max-width:66ch;opacity:.85}
+.livegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:18px}
+.livegrid a{display:block;text-decoration:none;border-radius:14px;padding:16px;background:color-mix(in srgb,var(--bg) 8%,transparent);border-top:6px solid var(--c);font-weight:700}
+.livegrid a small{display:block;font-weight:500;opacity:.8;margin-top:4px}
+.lq{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.lq input{flex:1 1 260px;border:0;border-radius:10px;padding:10px 14px;min-height:48px;font-size:16px;color:#14161a;background:#fff}
+</style>
+<section class="band live"><div class="wrap">
+  <h2>Can't see the right person? Search each university directly</h2>
+  <p>This finder holds a curated starting set. Type a topic below and jump into each university's own researcher listings for the full picture.</p>
+  <div class="lq"><input id="lq" type="search" aria-label="Topic to search in university directories" placeholder="Topic, e.g. citizen science"></div>
+  <div class="livegrid" id="livegrid"></div>
+</div></section>
+
+<style>
+.foot{font-size:14px;color:var(--mut)}
+.foot ul{padding-left:18px;margin:8px 0 0}
+</style>
+<footer class="band foot"><div class="wrap">
+  <p><strong>How this was built.</strong> Entries were compiled in December 2026 from each university's public research-centre listings, staff profiles and research repositories. Roles change, so check a profile before you name someone in an application, and contact people through their listed university channels.</p>
+  <ul>
+    <li>University of Manchester: research institutes list and Research Explorer profiles</li>
+    <li>Manchester Metropolitan: university research centres, e-space repository and staff profiles</li>
+    <li>University of Salford: Research and Knowledge Exchange Centres, Our Staff profiles and the Salford research repository</li>
+  </ul>
+</div></footer>
+
+<script>
+{
+const U={uom:{n:'University of Manchester',s:'Manchester',c:'var(--uom)'},mmu:{n:'Manchester Metropolitan University',s:'Manchester Met',c:'var(--mmu)'},sal:{n:'University of Salford',s:'Salford',c:'var(--sal)'}};
+const T=[['ai','AI & digital'],['space','Space & physics'],['climate','Climate & energy'],['nature','Urban nature'],['health','Health'],['food','Food'],['place','Place & heritage'],['creative','Creative & sound'],['society','Society & policy'],['materials','Materials & making'],['sport','Sport & movement'],['engage','Engagement']];
+const TN=Object.fromEntries(T);
+const TY={centre:'Centre / institute',person:'Person',facility:'Facility / lab'};
+const RE='https://research.manchester.ac.uk/en/persons/?search=';
+const SAL='https://www.salford.ac.uk/research/our-expertise/research-and-knowledge-exchange-centres/';
+const MC='https://mmu.ac.uk/research/centres';
+// [uni, type, name, role, description, themes, keywords, url]
+const D=[
+['uom','centre','Cancer Research UK Manchester Institute','','A major cancer research institute spanning discovery biology through to clinical translation.',['health'],'cancer oncology tumour','http://www.cruk.manchester.ac.uk/'],
+['uom','centre','Cathie Marsh Institute for Social Research','','Social statistics, survey methods and data-driven study of society.',['society','ai'],'data surveys statistics census','https://www.cmi.manchester.ac.uk/'],
+['uom','centre','Christabel Pankhurst Institute','Health technology research and innovation','Brings engineers, data scientists and clinicians together on new health and care technologies.',['health','ai'],'health tech medical devices digital health','https://www.pankhurst.manchester.ac.uk/'],
+['uom','centre','Dalton Nuclear Institute','','Nuclear science and engineering, from fission and fusion to decommissioning.',['climate','materials'],'nuclear fusion energy radiation','http://www.dalton.manchester.ac.uk/'],
+['uom','centre','Global Development Institute','','Research on poverty, inequality and development worldwide.',['society'],'development poverty inequality global south','http://www.gdi.manchester.ac.uk/'],
+['uom','centre','Henry Royce Institute','UK national centre for advanced materials','Manchester hub of the national institute for materials research and innovation.',['materials'],'advanced materials manufacturing','http://www.royce.ac.uk/'],
+['uom','centre','Humanitarian and Conflict Response Institute','','Studies crises, conflict and humanitarian response.',['society'],'humanitarian conflict disaster refugees','http://www.hcri.manchester.ac.uk/'],
+['uom','centre','Institute for Data Science and Artificial Intelligence','','Home of AI and data science research across the university, including AI fundamentals.',['ai'],'artificial intelligence machine learning data science','https://www.idsai.manchester.ac.uk/'],
+['uom','centre','John Rylands Research Institute and Library','','Research drawing on the university library’s special collections, across humanities and sciences.',['place','creative'],'archives heritage manuscripts history books','http://www.jrri.manchester.ac.uk/'],
+['uom','centre','Lydia Becker Institute of Immunology and Inflammation','','Immunology and inflammation research linking labs, clinics and charities.',['health'],'immunology inflammation infection','https://www.bmh.manchester.ac.uk/research/domains/infection-immunity-inflammation-repair/immunology/'],
+['uom','centre','Manchester Cancer Research Centre','','Partnership coordinating cancer research and care across Manchester.',['health'],'cancer patients clinical trials','https://www.mcrc.manchester.ac.uk/'],
+['uom','centre','Manchester Environmental Research Institute','','Environmental research on climate, pollution, water and ecosystems.',['climate','nature'],'environment pollution climate water','https://www.meri.manchester.ac.uk/'],
+['uom','centre','Manchester Institute of Biotechnology','','Interdisciplinary biotechnology, from enzymes and synthetic biology to bio-manufacturing.',['materials','health','climate'],'biotechnology synthetic biology enzymes','http://www.mib.ac.uk/'],
+['uom','centre','Manchester Institute of Innovation Research','','How science, technology and innovation happen, and how policy shapes them.',['society','ai'],'innovation policy science of science','https://www.mioir.manchester.ac.uk/'],
+['uom','centre','Manchester Urban Institute','','Research on cities, urban change, infrastructure and housing.',['place','society'],'cities urban regeneration housing','http://www.mui.manchester.ac.uk/'],
+['uom','centre','National Graphene Institute','','Home of graphene and 2D materials research in the city where graphene was isolated.',['materials'],'graphene 2D materials nanotechnology','http://www.graphene.manchester.ac.uk/'],
+['uom','centre','Photon Science Institute','','Light-based science, from lasers and imaging to quantum technologies.',['space','materials'],'light lasers photonics quantum','http://www.psi.manchester.ac.uk/'],
+['uom','centre','The Productivity Institute','','Research on why productivity varies between places and firms, and what to do about it.',['society'],'economy productivity regions','https://www.alliancembs.manchester.ac.uk/research/productivity/'],
+['uom','centre','Sustainable Consumption Institute','','How everyday consumption, including food and energy, can become sustainable.',['climate','food','society'],'consumption food systems sustainability','http://www.sci.manchester.ac.uk/'],
+['uom','centre','Thomas Ashton Institute','With the Health and Safety Executive','Joint institute on workplace health and safety research.',['health','society'],'work safety occupational health','https://www.ashtoninstitute.ac.uk/'],
+['uom','centre','Work and Equalities Institute','','Fair work, employment and equality.',['society'],'work employment equality','https://www.wei.manchester.ac.uk/'],
+['uom','facility','Jodrell Bank Centre for Engagement','A university cultural institution','Visitor centre, events and bluedot science content at the UNESCO World Heritage radio observatory.',['space','engage','place'],'telescope astronomy visitor centre bluedot world heritage','https://www.jodrellbank.net/'],
+['uom','centre','Tyndall Centre (Manchester)','','Interdisciplinary climate change research and carbon budgets.',['climate','society'],'climate change carbon net zero','https://tyndall.ac.uk/'],
+['uom','centre','Policy@Manchester','Policy engagement unit','Connects university researchers with policymakers; a route to expert comment on public issues.',['society','engage'],'policy government evidence','https://www.policy.manchester.ac.uk/'],
+['uom','centre','Digital Futures','Research platform','Interdisciplinary network for the university’s digital research, including the CreaTech series.',['ai','creative'],'digital createch platform','https://www.digitalfutures.manchester.ac.uk/'],
+['uom','person','Prof Tim O’Brien','Professor of Astrophysics; Director, Jodrell Bank Centre for Engagement','Studies exploding stars; co-founder of the bluedot festival and a regular science broadcaster.',['space','engage'],'astronomy stars bluedot broadcasting','https://research.manchester.ac.uk/en/persons/tim.obrien/'],
+['uom','person','Prof Teresa Anderson MBE','Founder, Jodrell Bank Centre for Engagement','Led Jodrell Bank’s public engagement and its successful World Heritage bid.',['space','engage','place'],'heritage astronomy public engagement',RE+'Teresa%20Anderson'],
+['uom','person','Prof Brian Cox','Professor of Particle Physics; Royal Society Professor for Public Engagement in Science','Particle physicist and science broadcaster.',['space','engage'],'particle physics cosmos broadcasting',RE+'Brian%20Cox'],
+['uom','person','Prof Sheena Cruickshank','Professor in Public Engagement and Biomedical Sciences','Immunologist who has led community citizen-science work on air quality and health.',['health','engage','climate'],'immunology citizen science air pollution',RE+'Sheena%20Cruickshank'],
+['uom','person','Prof Stephanie Snow','Professor of Health, History and Policy; Academic Lead for Public Engagement with Research','Created Voices of Our NHS, a national oral history of the health service.',['health','place','engage'],'oral history NHS participatory research',RE+'Stephanie%20Snow'],
+['uom','person','Prof Ian Mell','Professor in Environmental & Landscape Planning','Green infrastructure, landscape planning and environmental policy.',['nature','place'],'green infrastructure parks planning','https://research.manchester.ac.uk/en/persons/ian.mell/'],
+['uom','person','Prof Philip Shapira','Professor of Innovation Management and Policy','Examines how AI is changing the way science is done.',['ai','society'],'AI in science innovation policy',RE+'Philip%20Shapira'],
+['uom','person','Prof Cornelia Lawson','Professor of Economics of Science and Innovation','Economics of science, research careers and collaboration.',['society','ai'],'science economics research careers',RE+'Cornelia%20Lawson'],
+['uom','person','Prof Michael Fisher','Computer Science','Autonomous robotics and trustworthy AI, including symbolic approaches.',['ai'],'robotics autonomy safety',RE+'Michael%20Fisher'],
+['uom','person','Prof Alejandro Frangi','Executive Director, UK CEiRSI','Computational medicine and in-silico trials for medicines and devices.',['health','ai'],'in silico trials computational medicine','https://research.manchester.ac.uk/en/persons/alejandro-frangi/'],
+['uom','person','Prof Hujun Yin','Electrical and Electronic Engineering','Machine learning; 2026 UK–US Pioneering Breakthroughs award with Bruce Grieve.',['ai'],'machine learning neural networks',RE+'Hujun%20Yin'],
+['uom','person','Prof Bruce Grieve','Electrical and Electronic Engineering','Sensing technology for agriculture; 2026 UK–US Pioneering Breakthroughs award.',['food','ai'],'sensors agriculture crops',RE+'Bruce%20Grieve'],
+['uom','person','Prof Matthew Gibson','Biomaterials','Co-led work on freezing red blood cells for emergency transfusion.',['health','materials'],'cryopreservation blood biomaterials',RE+'Matthew%20Gibson'],
+['uom','person','Prof Jamie Burton','Professor of Marketing, Alliance Manchester Business School','How AI could help people who feel shut out of everyday services.',['ai','society'],'AI services inclusion customers',RE+'Jamie%20Burton'],
+['uom','person','Prof Richard Allmendinger','Alliance Manchester Business School','Applied AI and optimisation; adviser to Innovate UK’s BridgeAI.',['ai'],'optimisation AI adoption business',RE+'Richard%20Allmendinger'],
+['uom','person','Prof Amanda Bamford','Professor of Plant Sciences','Community-based frog conservation in Panama with Manchester Museum colleagues.',['nature','engage'],'conservation amphibians frogs community',RE+'Amanda%20Bamford'],
+['uom','person','Prof Andrew Melchior','Honorary Professor, Computer Science','Creative technologist working on AI, creative authorship, copyright and provenance.',['ai','creative'],'AI creativity music copyright',RE+'Andrew%20Melchior'],
+
+['mmu','centre','Centre for Advanced Computational Science','','Machine intelligence, data science, smart infrastructure and human-centred computing.',['ai'],'machine learning data science computing',MC],
+['mmu','centre','Advanced Materials and Surface Engineering','','New materials and coatings for sustainable manufacturing, transport and low-carbon fuels.',['materials','climate'],'coatings nanotechnology low carbon',MC],
+['mmu','centre','Research Centre for Applied Social Sciences','','Crime, youth, gender and sexuality, music, substance use and community.',['society'],'crime youth community music',MC],
+['mmu','centre','Centre for Bioscience','','Cardiovascular disease, stroke and age-related decline.',['health'],'heart stroke ageing biology',MC],
+['mmu','centre','Future Economies (Business Transformations)','','How businesses adapt to digital technology and new markets.',['society','ai'],'business digital transformation',MC],
+['mmu','centre','Creative Writing, English Literature and Linguistics','','Poetry, the Gothic, place-based writing and linguistics.',['creative','place'],'poetry gothic writing language',MC],
+['mmu','centre','Decent Work and Productivity','','Leadership, organisations, entrepreneurship and diversity at work.',['society'],'work leadership diversity',MC],
+['mmu','centre','Ecology and Environment Research Centre','','Environmental change, species, ecosystems and conservation, including urban environments.',['nature','climate'],'ecology conservation peat biodiversity','https://mmu.ac.uk/ecology-and-environment'],
+['mmu','centre','Education and Social Research Institute','','Learning, childhood, community, literacy and numeracy.',['society','engage'],'education children literacy',MC],
+['mmu','centre','Health, Psychology and Communities','','Mental health, stress, ageing, physiotherapy and neuroscience.',['health'],'mental health psychology wellbeing',MC],
+['mmu','centre','History Research Centre','','British and international history: identity, belief, conflict and leisure.',['place'],'history identity leisure',MC],
+['mmu','centre','Musculoskeletal Science and Sports Medicine','','How people move after injury, as they age and at elite level.',['sport','health'],'movement ageing injury performance','https://mmu.ac.uk/mssm/staff'],
+['mmu','centre','School of Art Research Centre','','Art and design research and practice.',['creative'],'art design craft',MC],
+['mmu','facility','PrintCity','3D additive and digital manufacturing centre','Manufacturing experts, designers and engineers working with businesses of all sizes.',['materials','creative'],'3D printing additive manufacturing','https://www2.mmu.ac.uk/research/groups/electrochemistry'],
+['mmu','facility','Manchester Fuel Cell Innovation Centre','','Hydrogen and fuel-cell research, based in the John Dalton Building.',['climate','materials'],'hydrogen fuel cells energy',MC],
+['mmu','centre','School of Digital Arts (SODA) Research Hub','','Immersive and interactive storytelling, XR, AI and game engines; includes the Manchester Game Centre.',['creative','ai'],'XR VR games storytelling immersive','https://schoolofdigitalarts.mmu.ac.uk/research-at-soda'],
+['mmu','centre','Electrochemistry research group','','2D nanomaterials for sensors, energy storage and generation.',['materials','climate'],'sensors batteries graphene','https://mmu.ac.uk/research/groups/electrochemistry'],
+['mmu','person','Prof Craig Banks','Professor of Chemistry','Electrochemistry and 3D printing, including recycled materials; founded PrintCity; RSC Tilden Prize 2023.',['materials','climate'],'electrochemistry 3D printing circular economy sensors','https://mmu.ac.uk/staff/profile/professor-craig-e-banks'],
+['mmu','person','Prof Moi Hoon Yap','Professor of Image and Vision Computing; Lead, Human-Centred Computing','Computer vision and AI for medical images, such as skin and breast imaging.',['ai','health'],'computer vision medical imaging AI','https://mmu.ac.uk/staff/profile/professor-moi-hoon-yap'],
+['mmu','person','Dr Xinqi Fan','Lecturer in Artificial Intelligence','AI for health imaging in the Human-Centred Computing group.',['ai','health'],'deep learning imaging',MC],
+['mmu','person','Prof Jamie McPhee','Professor of Musculoskeletal Physiology','Muscle ageing, frailty and recovery; long-running studies of master athletes.',['sport','health'],'ageing muscle master athletes exercise','https://mmu.ac.uk/staff/profile/professor-jamie-s-mcphee'],
+['mmu','person','Prof Gladys Pearson','Professor of Musculoskeletal Frailty and Rehabilitation','How muscle and tendon respond to ageing, exercise and diet.',['sport','health','food'],'tendon frailty nutrition','https://www.mmu.ac.uk/staff/profile/dr-gladys-pearson'],
+['mmu','person','Prof Hans Degens','Muscle physiology','Muscle adaptation and ageing, including strength training for older athletes.',['sport','health'],'muscle strength older adults','https://mmu.ac.uk/mssm/staff'],
+['mmu','person','Prof Emma Hodson-Tole','Professor of Neuromuscular Biomechanics','How nerves and muscles control movement.',['sport'],'biomechanics movement','https://mmu.ac.uk/mssm/staff'],
+['mmu','person','Dr Paul Morgan','Senior Lecturer in Human Nutrition and Metabolism','Sport nutrition and the health benefits of sustainable protein sources.',['food','sport'],'nutrition protein metabolism','https://www.mmu.ac.uk/staff/profile/dr-paul-morgan'],
+['mmu','person','Prof Paul Hooper','Interim Director, Ecology and Environment Research Centre','Leads research on conserving natural resources through sustainable development.',['nature','climate'],'sustainability environment','https://mmu.ac.uk/individual-profile/paul-hooper'],
+['mmu','person','Prof Simon Caporn','Professor in Ecology and Environmental Science','Ecology and environmental science.',['nature','climate'],'ecology environment plants',MC],
+['mmu','person','Prof Stuart Marsden','Professor of Conservation Ecology','Conservation ecology.',['nature'],'conservation birds wildlife',MC],
+['mmu','person','Dr Alexander Lees','Reader in Biodiversity','Biodiversity research.',['nature'],'biodiversity birds',MC],
+['mmu','person','Dr Charlotte Brassey','Senior Lecturer in Zoology; Deputy Director, EERC','Zoology research.',['nature'],'zoology animals',MC],
+['mmu','person','Dr Konstantinos Tzoulas','Senior Lecturer in Environmental Management','Urban ecology, green infrastructure and city air pollution, with links to Manchester and Salford councils.',['nature','place','health'],'urban ecology green space air quality lichens','https://www.mmu.ac.uk/staff/profile/dr-konstantinos-tzoulas'],
+['mmu','person','Prof Toby Heys','Professor of Digital Media, SODA','Practice-based immersive work on sound, touch and interaction, including AR, AI and robotics.',['creative','ai'],'immersive sound haptics installations','https://www.schoolofdigitalarts.mmu.ac.uk/?p=21'],
+['mmu','person','Prof Kirsty Fairclough','Research and Innovation Lead, SODA','Leads research in creative technologies at the School of Digital Arts.',['creative'],'creative technologies media','https://createourfuture.mmu.ac.uk/vacancies/creative-technologies/'],
+['mmu','person','Prof Hugh McLaughlin','Social work','Social work and involving service users in research.',['society','engage'],'social care involvement','https://www2.mmu.ac.uk/social-care-and-social-work/staff/profile/index.php?profile_id=851'],
+
+['sal','centre','Acoustics Research Centre','','More than 60 years of work on how the world sounds, from rooms to noise.',['creative','place'],'sound noise acoustics audio',SAL+'acoustics-research'],
+['sal','facility','Energy House Labs','Energy House and Energy House 2.0','Whole houses inside climate-controlled chambers for testing net zero home design.',['climate','place'],'homes retrofit net zero energy',SAL+'energy-house'],
+['sal','centre','Northern Engineering and Robotics Innovation Centre (NERIC)','','Engineering and robotics innovation with industry.',['ai','materials'],'robotics engineering automation',SAL+'northern-engineering-and-robotics-innovation-centre'],
+['sal','centre','Biomedical Research and Innovation Centre','','Biomedical research with regional hospitals and national partners.',['health'],'biomedical disease parasites',SAL+'biomedical-research-and-innovation-centre'],
+['sal','centre','Built and Human Environments Research Centre','','How buildings and places shape people’s lives.',['place'],'built environment construction',SAL+'built-and-human-environments-research-centre'],
+['sal','centre','Centre for Applied Health Research','','Digital health, inequalities, care across life, long-term conditions and mental health.',['health','society'],'digital health inequalities mental health',SAL+'centre-for-applied-health-research'],
+['sal','centre','Centre for Engineering the Future','','A catalyst for engineering research.',['materials'],'engineering',SAL+'centre-for-engineering-the-future'],
+['sal','centre','Centre for Human Movement and Rehabilitation','','Movement and rehabilitation research developed with patients and practitioners.',['sport','health'],'rehabilitation gait prosthetics',SAL+'centre-for-human-movement-and-rehabilitation'],
+['sal','centre','Centre for Research on Inclusive Society','','Inclusion, digital society, justice and community.',['society'],'inclusion digital society justice',SAL+'centre-for-research-on-inclusive-society'],
+['sal','centre','Centre for Sustainable Innovation','','Helps businesses adopt sustainable solutions.',['climate'],'sustainability business',SAL+'centre-for-sustainable-innovation-csi'],
+['sal','centre','Creative Technologies Research Centre','','A shared space for developing creative technologies, at MediaCityUK.',['creative','ai'],'media XR broadcast creative tech',SAL+'creative-technologies-research-centre'],
+['sal','centre','English Research Centre','','Literature, language and creativity made relevant today.',['creative'],'literature writing language',SAL+'english-research-centre'],
+['sal','centre','Environmental Research and Innovation Centre','','Ecology, environment and urban green infrastructure.',['nature','climate'],'ecology biodiversity green infrastructure',SAL+'environmental-research-and-innovation-centre'],
+['sal','centre','Informatics Research Centre','','Computing and informatics research.',['ai'],'computing data cyber',SAL+'informatics-research-centre'],
+['sal','centre','Politics and Contemporary History Research Centre','','Interdisciplinary politics and recent history.',['society','place'],'politics history',SAL+'politics-and-contemporary-history-research-centre'],
+['sal','centre','Practice as Research','','Supports and showcases practice-based research in the arts.',['creative'],'performance art practice',SAL+'practice-as-research'],
+['sal','person','Prof Trevor Cox','Professor of Acoustic Engineering','Room acoustics and audio; BBC radio presenter, author of Sonic Wonderland, and researcher of Stonehenge’s acoustics.',['creative','engage','place'],'sound broadcasting archaeoacoustics','https://www.salford.ac.uk/our-staff/trevor-cox'],
+['sal','person','Prof William Swan','Director of Energy House and Director of Sustainability','Leads energy and buildings research, including Future Homes Standard demonstrators.',['climate','place'],'retrofit homes net zero','https://www.salford.ac.uk/our-staff/william-swan'],
+['sal','person','Prof Richard Fitton','Professor of Building Performance','How real homes perform on energy.',['climate'],'building performance energy',SAL+'energy-house'],
+['sal','person','Prof Antonio Torija Martinez','Professor of Acoustics','Environmental noise and how people perceive it.',['creative','place'],'noise soundscape',SAL+'acoustics-research'],
+['sal','person','Prof David Waddington','Professor of Acoustics','Environmental and building acoustics.',['creative','place'],'acoustics vibration',SAL+'acoustics-research'],
+['sal','person','Prof Ben Light','Professor of Digital Society','Everyday experiences of digital media, gender and sexuality, and digital methods.',['ai','society'],'social media apps digital culture','https://salford.ac.uk/our-staff/ben-light'],
+['sal','person','Dr Lisa Garwood-Cross','University Fellow in Digital Health and Society','Social media, influencers and health information; digital skills in the NHS.',['health','ai'],'influencers digital health','https://www.salford.ac.uk/our-staff/lisa-garwood-cross'],
+['sal','person','Prof Penny Cook','Professor of Public Health','Alcohol harm and fetal alcohol spectrum disorders; links between biodiversity and health.',['health','nature'],'public health alcohol FASD','https://salford.ac.uk/our-staff/penny-cook'],
+['sal','person','Prof Richard Whittle','Professor of Artificial Intelligence and Public Policy','AI in public policy.',['ai','society'],'AI policy government','https://www.salford.ac.uk/our-staff?page=108'],
+['sal','person','Prof Andy Miah','Chair in Science Communication & Future Media','Science communication, emerging technologies, AI and ethics.',['engage','ai','creative'],'science communication ethics esports','https://www.salford.ac.uk/our-staff/andy-miah'],
+['sal','person','Dr Sarah Withers','Director, Biomedical Research Centre','Leads biomedical research at Salford.',['health'],'biomedical',SAL+'biomedical-research-and-innovation-centre'],
+['sal','person','Prof Hisham Elkadi','Chair in Architecture','Architecture and urban places.',['place'],'architecture cities',SAL+'built-and-human-environments-research-centre'],
+['sal','person','Dr Maria Stukoff','Maker Space Director','Runs Salford’s Maker Space for hands-on making and prototyping.',['materials','creative','engage'],'makerspace prototyping','https://www.salford.ac.uk/our-staff'],
+['sal','person','Prof Garry Crawford','Professor of Sociology','Culture, audiences and fans, including video gaming.',['society','creative'],'fandom gaming culture',SAL+'centre-for-research-on-inclusive-society'],
+['sal','person','Prof Neal Hazel','Professor of Criminology','Youth justice.',['society'],'youth justice crime',SAL+'centre-for-research-on-inclusive-society'],
+['sal','person','Dr Sharon Coen','Associate Professor/Reader in Psychology','Media psychology.',['society'],'media psychology news',SAL+'centre-for-research-on-inclusive-society'],
+['sal','person','Prof Robin Beck','Professor, School of Science, Engineering & Environment','Evolution of mammals and palaeontology.',['nature'],'fossils evolution mammals',SAL+'environmental-research-and-innovation-centre'],
+['sal','person','Dr Guowu Wei','Reader in Robotics','Robotics.',['ai','materials'],'robots mechanisms',SAL+'northern-engineering-and-robotics-innovation-centre'],
+['sal','person','Prof Zeeshan Aziz','Professor, Built Environment','Digital construction.',['place','ai'],'construction BIM digital',SAL+'built-and-human-environments-research-centre'],
+['sal','person','Dr Martin Debattista','Digital humanities','Digital humanities in education, media and cultural heritage.',['place','creative'],'heritage digital humanities','https://www.salford.ac.uk/our-staff/martin-debattista']
+].map((r,i)=>({id:r[0]+'-'+r[2].toLowerCase().replace(/[^a-z0-9]+/g,'-'),u:r[0],t:r[1],n:r[2],r:r[3],d:r[4],th:r[5],k:r[6],url:r[7]}));
+const byId=Object.fromEntries(D.map(e=>[e.id,e]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let S={q:'',th:new Set(),unis:new Set(),type:null,limit:24};
+let SL=store.get('gmx-shortlist',[]).filter(x=>byId[x.id]);
+$('pitch').value=store.get('gmx-pitch','');
+
+$('unis').innerHTML=Object.entries(U).map(([k,v])=>`<button class="chip" type="button" data-u="${k}" aria-pressed="false"><span class="d" style="background:${v.c}"></span>${v.s}</button>`).join('');
+$('types').innerHTML=[['person','People'],['centre','Centres'],['facility','Facilities']].map(([k,v])=>`<button class="chip" type="button" data-t="${k}" aria-pressed="false">${v}</button>`).join('');
+
+function match(e){
+  if(S.th.size&&!e.th.some(t=>S.th.has(t)))return false;
+  if(S.unis.size&&!S.unis.has(e.u))return false;
+  if(S.type&&e.t!==S.type)return false;
+  if(S.q){const hay=(e.n+' '+e.r+' '+e.d+' '+e.k+' '+e.th.map(t=>TN[t]).join(' ')+' '+U[e.u].n).toLowerCase();return S.q.toLowerCase().split(/\s+/).filter(Boolean).every(w=>hay.includes(w))}
+  return true}
+
+function render(){
+  const res=D.filter(match);
+  const inSL=new Set(SL.map(x=>x.id));
+  $('grid').innerHTML=res.length?res.slice(0,S.limit).map(e=>`<article class="card" style="--c:${U[e.u].c}">
+    <div class="meta"><span class="u">${esc(U[e.u].s)}</span><span>${TY[e.t]}</span></div>
+    <h3>${esc(e.n)}</h3>${e.r?`<p class="role">${esc(e.r)}</p>`:''}
+    <p class="desc">${esc(e.d)}</p>
+    <div class="tags">${e.th.map(t=>`<button class="tag" type="button" data-theme="${t}">${TN[t]}</button>`).join('')}</div>
+    <div class="acts"><button class="btn ${inSL.has(e.id)?'on':''}" type="button" data-add="${e.id}" aria-pressed="${inSL.has(e.id)}">${inSL.has(e.id)?'Shortlisted':'Add to application'}</button><a class="lnk" href="${esc(e.url)}" target="_blank" rel="noopener">${e.t==='person'?'Profile':'Website'} ↗</a></div>
+  </article>`).join(''):`<div class="empty">Nothing in the curated set matches that yet. Try a broader word, clear a filter, or search each university's own directory below.</div>`;
+  $('more').innerHTML=res.length>S.limit?`<button class="btn ghost" type="button" id="moreBtn">Show ${Math.min(24,res.length-S.limit)} more of ${res.length-S.limit}</button>`:'';
+  const f=[];S.th.forEach(t=>f.push(TN[t]));S.unis.forEach(u=>f.push(U[u].s));if(S.type)f.push(TY[S.type]);if(S.q)f.push('“'+S.q+'”');
+  const cnt={uom:0,mmu:0,sal:0};res.forEach(e=>cnt[e.u]++);
+  $('status').innerHTML=`<span><strong>${res.length}</strong> of ${D.length} entries${f.length?' · '+esc(f.join(' · ')):''}</span><span>Manchester ${cnt.uom} · Manchester Met ${cnt.mmu} · Salford ${cnt.sal}</span>${f.length?'<button type="button" id="reset">Clear all filters</button>':''}`;
+  document.querySelectorAll('[data-u]').forEach(b=>b.setAttribute('aria-pressed',S.unis.has(b.dataset.u)));
+  document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',S.type===b.dataset.t));
+  renderSL();drawMap();if(typeof gameHud==="function")gameHud()}
+
+function renderSL(){
+  const c={uom:0,mmu:0,sal:0};SL.forEach(x=>c[byId[x.id].u]++);
+  $('cov').innerHTML=Object.entries(U).map(([k,v])=>`<div class="${c[k]?'hit':''}" style="--c:${v.c}"><b>${c[k]}</b>${v.s}</div>`).join('');
+  const n=Object.values(c).filter(Boolean).length;
+  $('covmsg').textContent=!SL.length?'Add centres or people to build a partner list. Applications that draw on all three universities show the festival’s city-wide reach.':n===3?'All three universities covered — a strong cross-city partnership.':`${n} of 3 universities covered. Try “Suggest a trio” to fill the gap.`;
+  $('sl').innerHTML=SL.map(x=>{const e=byId[x.id];return `<li style="--c:${U[e.u].c}"><div class="h"><span>${esc(e.n)}<small>${esc(U[e.u].s)}${e.r?' · '+esc(e.r):''}</small></span><button class="x" type="button" data-rm="${e.id}" aria-label="Remove ${esc(e.n)}">×</button></div><input type="text" data-note="${e.id}" value="${esc(x.note||'')}" placeholder="Their role in your event" aria-label="Role for ${esc(e.n)}"></li>`}).join('')}
+
+function toggle(id){const i=SL.findIndex(x=>x.id===id);if(i>=0)SL.splice(i,1);else SL.push({id,note:'',pct:pct(byId[id]).p});store.set('gmx-shortlist',SL);render()}
+
+function statement(){
+  const p=$('pitch').value.trim();
+  const groups=Object.keys(U).map(u=>[u,SL.filter(x=>byId[x.id].u===u)]).filter(g=>g[1].length);
+  let t='British Science Festival 2027 \u2014 proposed university partners\n\n';if(p)t+=`Event: ${p}\n\n`;
+  t+=`Proposed university expertise (${groups.length} of 3 Greater Manchester universities):\n`;
+  groups.forEach(([u,xs])=>{t+=`\n${U[u].n}\n`;xs.forEach(x=>{const e=byId[x.id];t+=`- ${e.n}${e.r?', '+e.r:''} — ${e.d}${x.note?' Proposed role: '+x.note+'.':''} (${e.url})\n`})});
+  return t}
+function tsv(){return ['University\tName\tType\tRole\tExpertise\tProposed role\tLink'].concat(SL.map(x=>{const e=byId[x.id];return [U[e.u].n,e.n,TY[e.t],e.r,e.d,x.note||'',e.url].map(v=>String(v).replace(/\t|\n/g,' ')).join('\t')})).join('\n')}
+async function copy(txt,msg){try{await navigator.clipboard.writeText(txt);$('toast').textContent=msg}catch(e){$('toast').textContent='Copying was blocked here — select the text in the box that appeared and copy it manually.';showFallback(txt)}}
+function showFallback(txt){let ta=$('fb');if(!ta){ta=document.createElement('textarea');ta.id='fb';ta.style.minHeight='160px';$('toast').after(ta)}ta.value=txt;ta.focus();ta.select()}
+function trio(){
+  const pool=D.filter(e=>(!S.th.size||e.th.some(t=>S.th.has(t)))&&(!S.q||match(e)));
+  const have=new Set(SL.map(x=>byId[x.id].u));let added=0;
+  for(const u of Object.keys(U)){if(have.has(u))continue;const opts=pool.filter(e=>e.u===u);if(!opts.length)continue;const pick=opts.find(e=>e.t==='person')&&Math.random()<.6?opts.filter(e=>e.t==='person')[Math.floor(Math.random()*opts.filter(e=>e.t==='person').length)]:opts[Math.floor(Math.random()*opts.length)];SL.push({id:pick.id,note:'',pct:pct(pick).p});added++}
+  store.set('gmx-shortlist',SL);$('toast').textContent=added?`Added ${added} suggestion${added>1?'s':''} — review before you use them.`:'Your shortlist already covers all three universities.';render()}
+
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;
+  if(b.dataset.add)toggle(b.dataset.add);
+  else if(b.dataset.rm)toggle(b.dataset.rm);
+  else if(b.dataset.theme){toggleTheme(b.dataset.theme)}
+  else if(b.dataset.u){S.unis.has(b.dataset.u)?S.unis.delete(b.dataset.u):S.unis.add(b.dataset.u);S.limit=24;render()}
+  else if(b.dataset.t){S.type=S.type===b.dataset.t?null:b.dataset.t;S.limit=24;render()}
+  else if(b.id==='moreBtn'){S.limit+=24;render()}
+  else if(b.id==='reset'){S={q:'',th:new Set(),unis:new Set(),type:null,limit:24};$('q').value='';render()}
+  else if(b.id==='copyTxt'){SL.length?copy(statement(),'Partner statement copied — paste it into your application.'):($('toast').textContent='Add at least one entry first.')}
+  else if(b.id==='copyCsv'){SL.length?copy(tsv(),'Table copied — paste into a spreadsheet.'):($('toast').textContent='Add at least one entry first.')}
+  else if(b.id==='trio')trio();
+  else if(b.id==='clear'){SL=[];store.set('gmx-shortlist',SL);$('toast').textContent='Shortlist cleared.';render()}
+});
+$('sl').addEventListener('input',ev=>{const id=ev.target.dataset.note;if(!id)return;const x=SL.find(s=>s.id===id);if(x){x.note=ev.target.value;store.set('gmx-shortlist',SL)}});
+$('pitch').addEventListener('input',()=>store.set('gmx-pitch',$('pitch').value));
+let qt;$('q').addEventListener('input',ev=>{clearTimeout(qt);qt=setTimeout(()=>{S.q=ev.target.value.trim();S.limit=24;render();$('lq').value=S.q;renderLive()},160)});
+
+function renderLive(){
+  const q=$('lq').value.trim()||'public engagement';const e=encodeURIComponent(q);
+  const g='https://www.google.com/search?q=';
+  const L=[
+    ['uom','University of Manchester — Research Explorer','Researcher profiles matching “'+q+'”',RE+e+'&isCopyPasteSearch=false'],
+    ['mmu','Manchester Met — e-space repository','Research outputs and their authors',`https://e-space.mmu.ac.uk/cgi/search/simple?q=${e}`],
+    ['mmu','Manchester Met — staff profiles','Profile pages via web search',g+encodeURIComponent('site:mmu.ac.uk/staff/profile '+q)],
+    ['sal','Salford — staff profiles','Profile pages via web search',g+encodeURIComponent('site:salford.ac.uk/our-staff '+q)],
+    ['sal','Salford — research repository','People and outputs via web search',g+encodeURIComponent('site:salford-repository.worktribe.com '+q)]];
+  $('livegrid').innerHTML=L.map(([u,t,s,h])=>`<a href="${esc(h)}" target="_blank" rel="noopener" style="--c:${U[u].c}">${esc(t)} ↗<small>${esc(s)}</small></a>`).join('')}
+$('lq').addEventListener('input',renderLive);
+
+const svg=$('mapsvg'),fig=$('map');
+function drawMap(){
+  const W=fig.clientWidth;if(!W)return;
+  const counts=T.map(([k])=>{const c={uom:0,mmu:0,sal:0};D.forEach(e=>{if(e.th.includes(k))c[e.u]++});return c});
+  const vert=W<640;const n=T.length;const keys=['uom','mmu','sal'];
+  let H,out='';
+  if(!vert){
+    H=290;fig.style.height=H+'px';
+    const x0=50,x1=W-130,yMid=195,gap=22,step=(x1-x0)/(n-1);
+    keys.forEach((u,i)=>{const y=yMid+(i-1)*gap;out+=`<path d="M${x0-30} ${y} H${x1+30}" stroke="${U[u].c}" stroke-width="8" stroke-linecap="round" fill="none"/>`});
+    T.forEach(([k,lab],j)=>{const x=x0+j*step,on=S.th.has(k),dim=S.th.size&&!on;
+      out+=`<g class="st" data-st="${k}" tabindex="0" role="button" aria-pressed="${on}" aria-label="${lab}: ${counts[j].uom+counts[j].mmu+counts[j].sal} entries" opacity="${dim?.45:1}">`;
+      out+=`<rect x="${x-13}" y="${yMid-gap-16}" width="26" height="${gap*2+32}" rx="13" fill="var(--card)" stroke="${on?'var(--amb)':'var(--ink)'}" stroke-width="${on?5:3}"/>`;
+      keys.forEach((u,i)=>{const c=counts[j][u];const r=c?Math.min(9,3+Math.sqrt(c)*2):2;out+=`<circle cx="${x}" cy="${yMid+(i-1)*gap}" r="${r}" fill="${c?U[u].c:'var(--line)'}"/>`});
+      out+=`<text x="${x+6}" y="${yMid-gap-28}" transform="rotate(-38 ${x+6} ${yMid-gap-28})" font-size="${W<900?13:15}" font-weight="${on?800:600}" fill="var(--ink)">${lab}</text>`;
+      out+=`<text x="${x}" y="${yMid+gap+38}" text-anchor="middle" font-size="13" fill="var(--mut)">${counts[j].uom+counts[j].mmu+counts[j].sal}</text></g>`});
+  }else{
+    const rowH=44;H=40+n*rowH;fig.style.height=H+'px';
+    const xs=[28,50,72],y0=30;
+    keys.forEach((u,i)=>{out+=`<path d="M${xs[i]} ${y0-20} V${y0+(n-1)*rowH+20}" stroke="${U[u].c}" stroke-width="7" stroke-linecap="round" fill="none"/>`});
+    T.forEach(([k,lab],j)=>{const y=y0+j*rowH,on=S.th.has(k),dim=S.th.size&&!on;const tot=counts[j].uom+counts[j].mmu+counts[j].sal;
+      out+=`<g class="st" data-st="${k}" tabindex="0" role="button" aria-pressed="${on}" aria-label="${lab}: ${tot} entries" opacity="${dim?.45:1}"><rect x="0" y="${y-20}" width="${W}" height="40" fill="transparent"/>`;
+      out+=`<rect x="14" y="${y-12}" width="72" height="24" rx="12" fill="var(--card)" stroke="${on?'var(--amb)':'var(--ink)'}" stroke-width="${on?4:2.5}"/>`;
+      keys.forEach((u,i)=>{const c=counts[j][u];out+=`<circle cx="${xs[i]}" cy="${y}" r="${c?Math.min(8,3+Math.sqrt(c)*1.6):2}" fill="${c?U[u].c:'var(--line)'}"/>`});
+      out+=`<text x="100" y="${y+5}" font-size="15" font-weight="${on?800:600}" fill="var(--ink)">${lab}</text><text x="${W-8}" y="${y+5}" text-anchor="end" font-size="13" fill="var(--mut)">${tot}</text></g>`});
+  }
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=out}
+svg.addEventListener('click',ev=>{const g=ev.target.closest('[data-st]');if(!g)return;toggleTheme(g.dataset.st)});
+svg.addEventListener('keydown',ev=>{if(ev.key!=='Enter'&&ev.key!==' ')return;const g=ev.target.closest('[data-st]');if(!g)return;ev.preventDefault();const k=g.dataset.st;toggleTheme(k);const ng=svg.querySelector(`[data-st="${k}"]`);if(ng)ng.focus()});
+const mapObs=new ResizeObserver(()=>drawMap());mapObs.observe(fig);
+
+
+function toggleTheme(k){if(S.th.has(k))S.th.delete(k);else{if(S.th.size>=3)S.th.delete([...S.th][0]);S.th.add(k)}S.limit=24;render()}
+function pct(e){
+  const why=[];let p=50;
+  if(S.th.size){const sh=e.th.filter(t=>S.th.has(t));p=30+Math.round(55*sh.length/S.th.size);if(sh.length)why.push('shares '+sh.map(t=>TN[t]).join(', '))}
+  const idea=($('idea').value||'').toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>3);
+  const hay=(e.n+' '+e.r+' '+e.d+' '+e.k).toLowerCase();const hit=[...new Set(idea.filter(w=>hay.includes(w)))];
+  p+=Math.min(24,hit.length*8);if(hit.length)why.push('mentions “'+hit.slice(0,3).join('”, “')+'”');
+  return {p:Math.min(99,p),why}}
+const G={deck:[],i:0,state:'intro',made:0};
+const BD=[['bridge','Bridge Builder','Crew spans all three universities'],['people','People Person','Three or more academics'],['place','Place Maker','A lab or facility in your crew'],['weaver','Theme Weaver','Crew covers four or more themes'],['wild','Wildcard','Matched someone under 55%'],['full','Full Crew','Five or more members']];
+function stats(){
+  const es=SL.map(x=>({x,e:byId[x.id]}));const unis=new Set(es.map(o=>o.e.u));const ths=new Set(es.flatMap(o=>o.e.th));
+  let pts=es.reduce((s,o)=>s+(o.x.pct??50),0)+ths.size*20+(unis.size===3?100:0);
+  const got={bridge:unis.size===3,people:es.filter(o=>o.e.t==='person').length>=3,place:es.some(o=>o.e.t==='facility'),weaver:ths.size>=4,wild:es.some(o=>(o.x.pct??50)<55),full:es.length>=5};
+  return {pts,unis,ths,got,n:es.length}}
+function gameHud(){
+  const s=stats();
+  $('gscore').textContent=s.pts;$('gcrew').textContent=s.n;
+  $('gunis').innerHTML=Object.entries(U).map(([k,v])=>`<i style="--c:${v.c}" class="${s.unis.has(k)?'on':''}" title="${v.s}"></i>`).join('');
+  $('gbadges').innerHTML=BD.map(([k,n,d])=>`<span class="bdg ${s.got[k]?'got':''}" title="${d}">${s.got[k]?'★':'☆'} ${n}</span>`).join('');
+  $('railScore').textContent=s.pts+' points';
+  $('gth').innerHTML=S.th.size?'Your themes: '+[...S.th].map(t=>`<button class="tag" type="button" data-theme="${t}">${TN[t]} ×</button>`).join(''):'No themes picked yet — tap the map above, or play with everything.'}
+function deal(){
+  const have=new Set(SL.map(x=>x.id));const cnt={uom:0,mmu:0,sal:0};SL.forEach(x=>cnt[byId[x.id].u]++);
+  const b={};Object.keys(U).forEach(u=>b[u]=D.filter(e=>e.u===u&&!have.has(e.id)).map(e=>({e,s:pct(e).p+Math.random()*10})).sort((a,c)=>c.s-a.s));
+  const order=Object.keys(U).sort((a,c)=>cnt[a]-cnt[c]);const deck=[];
+  for(let r=0;deck.length<12&&r<40;r++)for(const u of order){const o=b[u].shift();if(o&&deck.length<12)deck.push(o.e)}
+  G.deck=deck;G.i=0;G.made=0;G.state=deck.length?'play':'empty';stage()}
+function stage(){
+  const st=$('stage');
+  if(G.state==='intro'){st.innerHTML=`<div class="endc"><div class="big">⬢</div><p><strong>Ready when you are.</strong> Pick themes on the map, add your event idea, then deal.</p><button class="btn on" type="button" id="dealBtn">Deal the deck</button></div>`;return}
+  if(G.state==='empty'){st.innerHTML=`<div class="endc"><p>You've seen everyone in the deck. Clear your crew or browse the directory below.</p></div>`;return}
+  if(G.state==='end'){const s=stats();st.innerHTML=`<div class="endc"><small>Round over</small><div class="big">${s.pts}</div><p>${G.made} new match${G.made===1?'':'es'} this round. ${s.unis.size===3?'Your crew spans all three universities — Bridge Builder unlocked.':'Cover all three universities to unlock the +100 Bridge Builder bonus.'}</p><div class="ctl" style="flex-wrap:wrap"><button class="btn on" type="button" id="dealBtn">Deal another round</button><button class="btn ghost" type="button" id="copyTxt2">Copy crew statement</button></div></div>`;return}
+  const e=G.deck[G.i];const m=pct(e);
+  st.innerHTML=`<article class="pc" id="pc" style="--c:${U[e.u].c}"><div class="hd"><span>${esc(U[e.u].s)}<br><small style="font-weight:600;opacity:.9">${TY[e.t]}</small></span><span class="pct">${m.p}%<small>match</small></span></div><div class="bd"><h3>${esc(e.n)}</h3>${e.r?`<p class="role">${esc(e.r)}</p>`:''}<p class="desc" style="margin:0">${esc(e.d)}</p><div class="why">${m.why.length?'Why you match: '+esc(m.why.join('; ')):'A wildcard — outside your themes, but could bring something new.'}</div></div></article>
+  <div class="ctl" style="margin-top:14px"><button class="pass" type="button" data-g="pass" aria-label="Pass">✕ Pass</button><button class="yes" type="button" data-g="match" aria-label="Match">♥ Match</button></div><p class="prog">Card ${G.i+1} of ${G.deck.length} · arrow keys work too</p>`}
+function decide(yes){
+  if(G.state!=='play')return;const e=G.deck[G.i];const card=$('pc');
+  if(yes&&!SL.some(x=>x.id===e.id)){SL.push({id:e.id,note:'',pct:pct(e).p});store.set('gmx-shortlist',SL);G.made++}
+  const next=()=>{G.i++;if(G.i>=G.deck.length)G.state='end';render();stage()};
+  const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(card&&!rm){card.classList.add(yes?'out-r':'out-l');setTimeout(next,320)}else next()}
+document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.id==='dealBtn')deal();else if(b.dataset.g)decide(b.dataset.g==='match');else if(b.id==='copyTxt2')$('copyTxt').click()});
+document.addEventListener('keydown',ev=>{if(G.state!=='play'||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;if(ev.key==='ArrowRight'){ev.preventDefault();decide(true)}else if(ev.key==='ArrowLeft'){ev.preventDefault();decide(false)}});
+$('idea').value=store.get('gmx-idea','');$('idea').addEventListener('input',()=>store.set('gmx-idea',$('idea').value));
+
+renderLive();render();stage();
+}
+</script>
+</body>
+</html>
