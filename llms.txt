@@ -3,11 +3,11 @@ layout: null
 permalink: /llms.txt
 sitemap: false
 ---
-# The SPACE — ENGAGE @SalfordUni
+# The #SciComm Space — ENGAGE @SalfordUni
 
 > {{ site.description | strip }}
 
-THE SPACE is the science communication and public engagement community at the University of Salford, Manchester, UK. It creates festivals, immersive installations, talks and training, and has published a diary of events, projects and people since 2015. Contact: {{ site.email }}.
+The #SciComm Space is the science communication and public engagement community at the University of Salford, Manchester, UK. It creates festivals, immersive installations, talks and training, and has published a diary of events, projects and people since 2015. Contact: {{ site.email }}.
 
 ## Key pages
 {% for p in site.data.site.programmes %}- [{{ p.title }}]({% if p.external %}{{ p.url }}{% else %}{{ site.url }}{{ site.baseurl }}{{ p.url }}{% endif %}): {{ p.blurb }}

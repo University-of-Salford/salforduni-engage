@@ -1,6 +1,6 @@
-# THE SPACE — scicomm.space
+# The #SciComm Space — scicomm.space
 
-The website for THE SPACE (ENGAGE @SalfordUni), rebuilt from Squarespace as a Jekyll site on GitHub Pages.
+The website for The #SciComm Space (ENGAGE @SalfordUni), rebuilt from Squarespace as a Jekyll site on GitHub Pages.
 
 - 203 diary posts (2015–2026) in `_posts/`
 - 32 "Our Archive" posts in `_archive/`
