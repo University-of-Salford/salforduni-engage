@@ -2,12 +2,12 @@
 layout: default
 title: Diary
 permalink: /diary/
-description: Events, projects and people from THE SPACE at the University of Salford, since 2015.
+description: Events, projects and people from The #SciComm Space at the University of Salford, since 2015.
 ---
 <section class="listing">
   <header class="listing-head">
     <h1>Diary</h1>
-    <p>Events, projects and people from THE SPACE since 2015. Jump to a year:</p>
+    <p>Events, projects and people from The #SciComm Space since 2015. Jump to a year:</p>
     {% assign by_year = site.posts | group_by_exp: "p", "p.date | date: '%Y'" %}
     <nav class="year-jump" aria-label="Years">{% for y in by_year %}<a href="#y{{ y.name }}">{{ y.name }}</a>{% endfor %}</nav>
   </header>
